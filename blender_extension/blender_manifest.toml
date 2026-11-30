@@ -1,0 +1,19 @@
+schema_version = "1.0.0"
+
+id = "tweenloom"
+version = "0.1.0"
+name = "Tweenloom"
+tagline = "Generate animation frames through a provider instead of rendering every frame locally"
+maintainer = "Tweenloom contributors"
+type = "add-on"
+
+blender_version_min = "5.1.0"
+
+license = [
+  "SPDX:GPL-3.0-or-later",
+]
+
+tags = ["Animation", "Render"]
+
+[permissions]
+network = "Sends generation requests to the configured provider; disabled with the offline mock provider."

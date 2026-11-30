@@ -1,0 +1,134 @@
+# Tweenloom
+
+Generate animation frames through a configurable provider instead of rendering
+every frame locally. Tweenloom is a **companion app + Blender extension**, not
+a fork of Blender's C++ core.
+
+See [OWNERSHIP.md](OWNERSHIP.md) for what is ours, the licence, and the few
+steps that are yours to complete.
+
+## Recommendation (zero budget)
+
+With no money to spend, **do not use a paid image API**. There is no free
+compute that "just runs on the person's PC" — internet generation runs on
+someone else's GPUs and needs an account/token. The free-by-default approach is:
+
+1. Blender renders **only sparse keyframes** (e.g. every 8th frame).
+2. Tweenloom **generates the in-between frames** from those keyframes offline,
+   using deterministic cross-fade interpolation.
+3. Generated frames are loaded into Blender's Video Sequence Editor.
+
+No key, no account, no network, no cost. The result is not as creative as a
+large generative model, but it genuinely avoids rendering frame by frame and
+it works today. An HTTP provider remains as a hook if you ever get an endpoint.
+
+## Status
+
+- [x] MCP server (stdlib Python, JSON-RPC over stdio)
+- [x] Free offline providers: keyframe interpolation and procedural mock
+- [x] Optional generic HTTP provider (no key required for the free ones)
+- [x] Job bookkeeping, path containment, frame-count limits
+- [x] Blender 5.1 extension (panel, operators, MCP bridge, consent preference)
+- [x] 9 passing tests
+- [x] Blender 5.1 headless end-to-end test: sparse local keyframes + generated
+  in-betweens + VSE image strip
+- [ ] Blender GUI smoke test
+- [ ] Video encoding / temporal-coherence improvements
+- [ ] Final branding and distribution
+
+## What REA established about Blender 5.1
+
+REA scanned the installed Blender 5.1 tree (7,316 entries). It identified
+`blender.exe` / `blender-launcher.exe` as native candidates, inferred SDL and
+MSVC runtime components, and explicitly reported runtime behaviour and unread
+bytes as **unknown**. No Hopper/Ghidra/IDA/Kuna provider is installed, so no
+binary decompilation was performed. The practical, licence-safe surface is
+Blender's bundled Python API — which is what this project uses.
+
+Blender is **GPL-3.0-or-later**; this project keeps that licence and does not
+reuse Blender branding.
+
+## Architecture
+
+```
+Any MCP client (Claude, Codex, OpenCode, custom agent)
+        |
+        v
+  mcp_server/  ---- JSON-RPC / stdio ---->  blender_extension/bridge.py
+        |                                        |
+        v                                        v
+  providers/                              Blender 5.1 add-on
+    interpolate (free, offline)            (sparse keyframe render)
+    mock        (free, offline)
+    http        (optional, needs endpoint)
+        |
+        v
+  local PNG frames <--------- VSE image strip --------+
+```
+
+### Providers
+
+- `interpolate` — **recommended, free**. Reads `key_NNNNNN.png` files rendered
+  by Blender and generates each missing frame with smoothstep cross-fade. Pure
+  Python PNG decode/encode, no dependencies, no network.
+- `mock` — free, fully offline deterministic PNG generator; useful for testing.
+- `http` — POSTs `{"prompt","frame","width","height","seed"?}` to
+  `TWEENLOOM_API_URL`; reads `image_base64` / `image_data_url` / `image_url`.
+  Key from `TWEENLOOM_API_KEY` is never logged. PNG/JPEG only, 32 MiB limit.
+
+## Quick start
+
+```powershell
+python -m unittest discover -s tests -v
+python -m mcp_server
+```
+
+Example MCP messages (newline-delimited JSON):
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}
+{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"generate_sequence","arguments":{"prompt":"a spinning logo","frame_start":1,"frame_end":24,"width":640,"height":360,"output_dir":"C:/.../tweenloom/output","provider":"mock"}}}
+```
+
+For the free interpolation provider, first render keyframes into the same
+directory and pass `keyframe_dir`; the Blender extension does this for you.
+See `examples/mcp_config.json` for a generic MCP client registration.
+
+## Blender extension install
+
+1. Copy `blender_extension/` into a folder named `tweenloom` under your Blender
+   config extensions directory, e.g.
+   `%APPDATA%\Blender Foundation\Blender\5.1\extensions\user\tweenloom`.
+2. In Blender: Edit > Preferences > Add-ons > Tweenloom:
+   - **Tweenloom root** = this repository folder (contains `mcp_server/` and `providers/`).
+   - **Python executable** = Python 3.10+ on PATH.
+   - **Allow remote providers** = leave off unless you deliberately add an endpoint.
+3. Render properties > Tweenloom Generation:
+   - Provider: **Free: keyframe interpolation**
+   - Keyframe interval: **8** (render every 8th frame locally)
+   - Set prompt, frame range and resolution, then **Generate Frames**.
+
+Output lands in `tweenloom_frames/` beside the render output path and is loaded
+into the VSE as an image strip. The headless verification produced:
+`key_000001.png`, `key_000003.png` (Blender renders) and
+`frame_000001.png` … `frame_000004.png` (generated).
+
+## Privacy, authority and limits
+
+- Free providers never contact the network. Remote use requires an explicit
+  add-on preference.
+- Output paths are confined to `TWEENLOOM_OUTPUT_ROOT` (default: current
+  working directory). Existing frames are never silently overwritten.
+- Sequence length bounded by `TWEENLOOM_MAX_FRAMES` (default 3600); PNG decode
+  limited to 4 million pixels.
+- Cross-fade interpolation produces smooth transitions but does not invent new
+  motion or detail; complex animation still needs more keyframes or a real
+  generative model.
+- Extension code includes fallbacks for renamed VSE collections (`strips` vs
+  `sequences`).
+
+## License
+
+GPL-3.0-or-later. See `LICENSE`. Blender is a trademark of the Blender
+Foundation; this project is not affiliated with or endorsed by it.

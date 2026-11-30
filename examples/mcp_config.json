@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "tweenloom": {
+      "command": "python",
+      "args": ["-m", "mcp_server"],
+      "cwd": "C:/Users/ownner/Downloads/reverse engine anything/tweenloom",
+      "env": {
+        "TWEENLOOM_PROVIDER": "mock",
+        "TWEENLOOM_OUTPUT_ROOT": "C:/Users/ownner/Downloads/reverse engine anything/tweenloom/output"
+      }
+    }
+  }
+}
