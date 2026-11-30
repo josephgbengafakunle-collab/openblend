@@ -43,9 +43,9 @@ is accurate and safe.
 
 ## Your details (fill these in)
 
-- Owner / legal name: `_your name or company_`
-- Contact email: `_you@example.com_`
-- Repository URL: `_https://github.com/your-account/tweenloom_`
+- Owner / GitHub handle: `josephgbengafakunle-collab`
+- Contact email: `_add your email if you want one public_`
+- Repository URL: `https://github.com/josephgbengafakunle-collab/tweenloom`
 - Domain: `_tweenloom.example_`
 
 Replace the maintainer field in `blender_extension/blender_manifest.toml` and

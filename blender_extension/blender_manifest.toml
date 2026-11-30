@@ -4,7 +4,7 @@ id = "tweenloom"
 version = "0.1.0"
 name = "Tweenloom"
 tagline = "Generate animation frames through a provider instead of rendering every frame locally"
-maintainer = "Tweenloom contributors"
+maintainer = "josephgbengafakunle-collab"
 type = "add-on"
 
 blender_version_min = "5.1.0"
