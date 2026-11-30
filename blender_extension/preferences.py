@@ -1,6 +1,6 @@
-# Copyright (c) 2026 Tweenloom contributors
+# Copyright (c) 2026 OpenBlend contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Add-on preferences for the Tweenloom extension."""
+"""Add-on preferences for the OpenBlend extension."""
 
 from __future__ import annotations
 
@@ -11,18 +11,18 @@ from bpy.props import BoolProperty, StringProperty
 from bpy.types import AddonPreferences
 
 
-class TweenloomPreferences(AddonPreferences):
-    bl_idname = "tweenloom"
+class OpenBlendPreferences(AddonPreferences):
+    bl_idname = "openblend"
 
-    tweenloom_root: StringProperty(
-        name="Tweenloom root",
-        description="Folder containing the tweenloom Python package (providers/ and mcp_server/)",
+    openblend_root: StringProperty(
+        name="OpenBlend root",
+        description="Folder containing the openblend Python package (providers/ and mcp_server/)",
         subtype="DIR_PATH",
         default="",
     )
     python_executable: StringProperty(
         name="Python executable",
-        description="Python used to launch the MCP server (must be able to import tweenloom)",
+        description="Python used to launch the MCP server (must be able to import openblend)",
         default="python",
     )
     allow_remote: BoolProperty(
@@ -36,18 +36,18 @@ class TweenloomPreferences(AddonPreferences):
 
     def draw(self, context):
         layout = self.layout
-        layout.label(text="Tweenloom runtime", icon="PLUGIN")
-        layout.prop(self, "tweenloom_root")
+        layout.label(text="OpenBlend runtime", icon="PLUGIN")
+        layout.prop(self, "openblend_root")
         layout.prop(self, "python_executable")
         layout.prop(self, "allow_remote")
         layout.label(
-            text="Set Tweenloom root to the folder that contains mcp_server/ and providers/.",
+            text="Set OpenBlend root to the folder that contains mcp_server/ and providers/.",
             icon="INFO",
         )
 
 
-def get_preferences() -> TweenloomPreferences | None:
-    addon = bpy.context.preferences.addons.get("tweenloom")
+def get_preferences() -> OpenBlendPreferences | None:
+    addon = bpy.context.preferences.addons.get("openblend")
     if addon is None:
         return None
     return addon.preferences  # type: ignore[return-value]
@@ -55,10 +55,10 @@ def get_preferences() -> TweenloomPreferences | None:
 
 def server_root() -> str:
     prefs = get_preferences()
-    root = prefs.tweenloom_root if prefs else ""
+    root = prefs.openblend_root if prefs else ""
     if not root:
         raise RuntimeError(
-            "Set Tweenloom root in Preferences > Add-ons > Tweenloom first."
+            "Set OpenBlend root in Preferences > Add-ons > OpenBlend first."
         )
     root = bpy.path.abspath(root) if root.startswith("//") else os.path.abspath(root)
     if not os.path.isdir(os.path.join(root, "mcp_server")):
@@ -77,8 +77,8 @@ def remote_allowed() -> bool:
 
 
 def register():
-    bpy.utils.register_class(TweenloomPreferences)
+    bpy.utils.register_class(OpenBlendPreferences)
 
 
 def unregister():
-    bpy.utils.unregister_class(TweenloomPreferences)
+    bpy.utils.unregister_class(OpenBlendPreferences)

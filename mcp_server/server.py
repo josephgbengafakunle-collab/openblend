@@ -1,6 +1,6 @@
-# Copyright (c) 2026 Tweenloom contributors
+# Copyright (c) 2026 OpenBlend contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Newline-delimited JSON-RPC stdio server for Tweenloom."""
+"""Newline-delimited JSON-RPC stdio server for OpenBlend."""
 
 from __future__ import annotations
 

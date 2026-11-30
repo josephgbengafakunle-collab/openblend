@@ -1,8 +1,8 @@
-# Copyright (c) 2026 Tweenloom contributors
+# Copyright (c) 2026 OpenBlend contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Offline procedural generator.
 
-This provider exists so the whole Tweenloom pipeline can be exercised without
+This provider exists so the whole OpenBlend pipeline can be exercised without
 an API key or network access. It writes deterministic PNG files with the
 standard library only; the frame number is encoded in the gradient so a
 sequence of generated frames is visibly different.

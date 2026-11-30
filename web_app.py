@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Tweenloom contributors
+# Copyright (c) 2026 OpenBlend contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Local browser app for Tweenloom. No dependencies, no network, no account."""
+"""Local browser app for OpenBlend. No dependencies, no network, no account."""
 
 from __future__ import annotations
 
@@ -21,15 +21,15 @@ OUTPUT_ROOT.mkdir(exist_ok=True)
 WEB_DIR = ROOT / "web"
 
 # The tool layer reads these at import time, so configure it first.
-os.environ["TWEENLOOM_OUTPUT_ROOT"] = str(OUTPUT_ROOT)
-os.environ.setdefault("TWEENLOOM_PROVIDER", "mock")
+os.environ["OPENBLEND_OUTPUT_ROOT"] = str(OUTPUT_ROOT)
+os.environ.setdefault("OPENBLEND_PROVIDER", "mock")
 
 from mcp_server.tools import ToolContext  # noqa: E402
 from providers.registry import describe_providers  # noqa: E402
 
 CONTEXT = ToolContext()
 HOST = "127.0.0.1"
-PORT = int(os.environ.get("TWEENLOOM_WEB_PORT", "8765"))
+PORT = int(os.environ.get("OPENBLEND_WEB_PORT", "8765"))
 
 
 def _json(payload: object, status: int = 200) -> bytes:
@@ -127,16 +127,16 @@ class Handler(BaseHTTPRequestHandler):
         self._send_json(result)
 
     def log_message(self, fmt: str, *args: object) -> None:
-        sys.stderr.write("tweenloom-web: " + (fmt % args) + "\n")
+        sys.stderr.write("openblend-web: " + (fmt % args) + "\n")
 
 
 def main() -> None:
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     url = f"http://{HOST}:{PORT}/"
-    print(f"Tweenloom is running at {url}")
+    print(f"OpenBlend is running at {url}")
     print(f"Output folder: {OUTPUT_ROOT}")
     print("Press Ctrl+C to stop.")
-    if os.environ.get("TWEENLOOM_NO_BROWSER") != "1":
+    if os.environ.get("OPENBLEND_NO_BROWSER") != "1":
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     try:
         server.serve_forever()

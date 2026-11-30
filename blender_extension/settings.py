@@ -1,6 +1,6 @@
-# Copyright (c) 2026 Tweenloom contributors
+# Copyright (c) 2026 OpenBlend contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Scene-level Tweenloom settings shown in the Render properties panel."""
+"""Scene-level OpenBlend settings shown in the Render properties panel."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from bpy.types import PropertyGroup
 from .operators import PROVIDERS
 
 
-class TweenloomSettings(PropertyGroup):
+class OpenBlendSettings(PropertyGroup):
     prompt: StringProperty(
         name="Prompt",
         description="Description sent to the generator for each frame",
@@ -31,10 +31,10 @@ class TweenloomSettings(PropertyGroup):
 
 
 def register():
-    bpy.utils.register_class(TweenloomSettings)
-    bpy.types.Scene.tweenloom = bpy.props.PointerProperty(type=TweenloomSettings)
+    bpy.utils.register_class(OpenBlendSettings)
+    bpy.types.Scene.openblend = bpy.props.PointerProperty(type=OpenBlendSettings)
 
 
 def unregister():
-    del bpy.types.Scene.tweenloom
-    bpy.utils.unregister_class(TweenloomSettings)
+    del bpy.types.Scene.openblend
+    bpy.utils.unregister_class(OpenBlendSettings)

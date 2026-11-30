@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Tweenloom contributors
+# Copyright (c) 2026 OpenBlend contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Provider selection. Imports stay lazy so missing keys never break startup."""
 
@@ -13,7 +13,7 @@ BUILTIN = ("interpolate", "mock", "http")
 
 
 def get_provider(name: str | None = None) -> FrameGenerator:
-    selected = (name or os.environ.get("TWEENLOOM_PROVIDER", "interpolate")).strip().lower()
+    selected = (name or os.environ.get("OPENBLEND_PROVIDER", "interpolate")).strip().lower()
     if selected == "interpolate":
         from .interpolate import PROVIDER
 

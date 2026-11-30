@@ -1,6 +1,6 @@
-# Copyright (c) 2026 Tweenloom contributors
+# Copyright (c) 2026 OpenBlend contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Provider contracts for Tweenloom frame generation.
+"""Provider contracts for OpenBlend frame generation.
 
 A provider turns a FrameRequest into an image file on the local machine.
 Providers never log credentials and never mutate the caller's scene.

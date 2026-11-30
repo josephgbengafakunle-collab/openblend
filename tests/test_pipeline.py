@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Tweenloom contributors
+# Copyright (c) 2026 OpenBlend contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 """End-to-end tests for the provider and MCP layers (stdlib only)."""
 
@@ -16,8 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 _TEMP = tempfile.TemporaryDirectory()
-os.environ["TWEENLOOM_OUTPUT_ROOT"] = _TEMP.name
-os.environ.setdefault("TWEENLOOM_PROVIDER", "mock")
+os.environ["OPENBLEND_OUTPUT_ROOT"] = _TEMP.name
+os.environ.setdefault("OPENBLEND_PROVIDER", "mock")
 
 from mcp_server.protocol import parse_line  # noqa: E402
 from mcp_server.tools import build_dispatcher  # noqa: E402
@@ -78,7 +78,7 @@ class ProtocolTests(unittest.TestCase):
         init = self._call(
             {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}
         )
-        self.assertEqual(init["result"]["serverInfo"]["name"], "tweenloom")
+        self.assertEqual(init["result"]["serverInfo"]["name"], "openblend")
         listing = self._call({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
         names = [tool["name"] for tool in listing["result"]["tools"]]
         self.assertIn("generate_sequence", names)

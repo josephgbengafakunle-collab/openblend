@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Tweenloom contributors
+# Copyright (c) 2026 OpenBlend contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tweenloom command-line app.
+"""OpenBlend command-line app.
 
 Examples:
-  python tweenloom_cli.py providers
-  python tweenloom_cli.py generate --prompt "a cube" --frame 1 --out ./output
-  python tweenloom_cli.py sequence --prompt "a spinning cube" --start 1 --end 8 \
-      --provider interpolate --keyframes ./output/tweenloom_frames --out ./output
-  python tweenloom_cli.py serve
+  python openblend_cli.py providers
+  python openblend_cli.py generate --prompt "a cube" --frame 1 --out ./output
+  python openblend_cli.py sequence --prompt "a spinning cube" --start 1 --end 8 \
+      --provider interpolate --keyframes ./output/openblend_frames --out ./output
+  python openblend_cli.py serve
 """
 
 from __future__ import annotations
@@ -100,7 +100,7 @@ def cmd_serve(args) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="tweenloom",
+        prog="openblend",
         description="Generate animation frames without rendering every frame.",
     )
     sub = parser.add_subparsers(dest="command", required=True)

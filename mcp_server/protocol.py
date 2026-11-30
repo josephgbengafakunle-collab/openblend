@@ -1,8 +1,8 @@
-# Copyright (c) 2026 Tweenloom contributors
+# Copyright (c) 2026 OpenBlend contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Minimal MCP JSON-RPC 2.0 dispatcher over newline-delimited stdio.
 
-Only the method set needed by Tweenloom is implemented. It has no third-party
+Only the method set needed by OpenBlend is implemented. It has no third-party
 dependencies so it runs both in system Python and inside a Blender add-on
 workspace.
 """
@@ -13,7 +13,7 @@ import json
 from typing import Any, Callable
 
 PROTOCOL_VERSION = "2025-06-18"
-SERVER_NAME = "tweenloom"
+SERVER_NAME = "openblend"
 SERVER_VERSION = "0.1.0"
 
 ToolHandler = Callable[[dict[str, Any]], dict[str, Any]]
@@ -59,7 +59,7 @@ class Dispatcher:
                     "capabilities": {"tools": {"listChanged": False}},
                     "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
                     "instructions": (
-                        "Tweenloom generates animation frames through a configurable "
+                        "OpenBlend generates animation frames through a configurable "
                         "provider and returns local file paths. Use generate_sequence "
                         "for whole ranges; inspect capabilities first."
                     ),

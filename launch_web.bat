@@ -16,13 +16,13 @@ if errorlevel 1 (
 
 netstat -ano | findstr ":8765" | findstr "LISTENING" >nul 2>&1
 if not errorlevel 1 (
-  echo Tweenloom is already running. Opening it in your browser...
+  echo OpenBlend is already running. Opening it in your browser...
   start "" http://127.0.0.1:8765/
   timeout /t 3 >nul
   exit /b 0
 )
 
-echo Starting Tweenloom at http://127.0.0.1:8765/
+echo Starting OpenBlend at http://127.0.0.1:8765/
 echo Keep this window open. Press Ctrl+C to stop the app.
 echo.
 %PY% web_app.py

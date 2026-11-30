@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Tweenloom contributors
+# Copyright (c) 2026 OpenBlend contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tweenloom MCP server package."""
+"""OpenBlend MCP server package."""
 
 __all__ = ["server", "protocol", "tools", "jobs"]

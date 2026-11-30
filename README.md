@@ -1,11 +1,24 @@
-# Tweenloom
+# OpenBlend
 
 Generate animation frames through a configurable provider instead of rendering
-every frame locally. Tweenloom is a **companion app + Blender extension**, not
+every frame locally. OpenBlend is a **companion app + Blender extension**, not
 a fork of Blender's C++ core.
 
 See [OWNERSHIP.md](OWNERSHIP.md) for what is ours, the licence, and the few
 steps that are yours to complete.
+
+## Product goals
+
+- **Lightweight**: small install, low RAM/CPU use, runs on low-end PCs.
+- **User friendly**: one clear "Generate / Render" choice, no API keys or
+  configuration needed for the free path.
+- **No renderer lag**: avoid rendering every frame locally. Generate in-betweens
+  from sparse keyframes, or use the offline procedural generator, so switching
+  between generate and render modes does not stall the app.
+
+Current status: the browser app and CLI implement the free offline generation
+path. A full lightweight Blender replacement and an in-app render-mode switch
+are future work; the Blender 5.1 add-on covers sparse-keyframe rendering today.
 
 ## Recommendation (zero budget)
 
@@ -14,7 +27,7 @@ compute that "just runs on the person's PC" — internet generation runs on
 someone else's GPUs and needs an account/token. The free-by-default approach is:
 
 1. Blender renders **only sparse keyframes** (e.g. every 8th frame).
-2. Tweenloom **generates the in-between frames** from those keyframes offline,
+2. OpenBlend **generates the in-between frames** from those keyframes offline,
    using deterministic cross-fade interpolation.
 3. Generated frames are loaded into Blender's Video Sequence Editor.
 
@@ -73,8 +86,8 @@ Any MCP client (Claude, Codex, OpenCode, custom agent)
   Python PNG decode/encode, no dependencies, no network.
 - `mock` — free, fully offline deterministic PNG generator; useful for testing.
 - `http` — POSTs `{"prompt","frame","width","height","seed"?}` to
-  `TWEENLOOM_API_URL`; reads `image_base64` / `image_data_url` / `image_url`.
-  Key from `TWEENLOOM_API_KEY` is never logged. PNG/JPEG only, 32 MiB limit.
+  `OPENBLEND_API_URL`; reads `image_base64` / `image_data_url` / `image_url`.
+  Key from `OPENBLEND_API_KEY` is never logged. PNG/JPEG only, 32 MiB limit.
 
 ## Run it as an app
 
@@ -86,7 +99,7 @@ frame range, click **Generate frames**, and the generated PNGs appear in the
 gallery. Everything runs on your machine; nothing is uploaded.
 
 To stop it, close the console window or press Ctrl+C. Port can be changed with
-`TWEENLOOM_WEB_PORT`.
+`OPENBLEND_WEB_PORT`.
 
 ### Command-line app
 
@@ -100,7 +113,7 @@ launch.bat sequence --prompt "a spinning cube" --start 1 --end 8 --out .\output
 launch.bat serve                 # start the MCP server for any AI client
 ```
 
-Equivalent without the batch file: `python tweenloom_cli.py <command> ...`.
+Equivalent without the batch file: `python openblend_cli.py <command> ...`.
 
 ## Quick start (developer)
 
@@ -114,7 +127,7 @@ Example MCP messages (newline-delimited JSON):
 ```json
 {"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}
 {"jsonrpc":"2.0","method":"notifications/initialized","params":{}}
-{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"generate_sequence","arguments":{"prompt":"a spinning logo","frame_start":1,"frame_end":24,"width":640,"height":360,"output_dir":"C:/.../tweenloom/output","provider":"mock"}}}
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"generate_sequence","arguments":{"prompt":"a spinning logo","frame_start":1,"frame_end":24,"width":640,"height":360,"output_dir":"C:/.../openblend/output","provider":"mock"}}}
 ```
 
 For the free interpolation provider, first render keyframes into the same
@@ -123,19 +136,19 @@ See `examples/mcp_config.json` for a generic MCP client registration.
 
 ## Blender extension install
 
-1. Copy `blender_extension/` into a folder named `tweenloom` under your Blender
+1. Copy `blender_extension/` into a folder named `openblend` under your Blender
    config extensions directory, e.g.
-   `%APPDATA%\Blender Foundation\Blender\5.1\extensions\user\tweenloom`.
-2. In Blender: Edit > Preferences > Add-ons > Tweenloom:
-   - **Tweenloom root** = this repository folder (contains `mcp_server/` and `providers/`).
+   `%APPDATA%\Blender Foundation\Blender\5.1\extensions\user\openblend`.
+2. In Blender: Edit > Preferences > Add-ons > OpenBlend:
+   - **OpenBlend root** = this repository folder (contains `mcp_server/` and `providers/`).
    - **Python executable** = Python 3.10+ on PATH.
    - **Allow remote providers** = leave off unless you deliberately add an endpoint.
-3. Render properties > Tweenloom Generation:
+3. Render properties > OpenBlend Generation:
    - Provider: **Free: keyframe interpolation**
    - Keyframe interval: **8** (render every 8th frame locally)
    - Set prompt, frame range and resolution, then **Generate Frames**.
 
-Output lands in `tweenloom_frames/` beside the render output path and is loaded
+Output lands in `openblend_frames/` beside the render output path and is loaded
 into the VSE as an image strip. The headless verification produced:
 `key_000001.png`, `key_000003.png` (Blender renders) and
 `frame_000001.png` … `frame_000004.png` (generated).
@@ -144,9 +157,9 @@ into the VSE as an image strip. The headless verification produced:
 
 - Free providers never contact the network. Remote use requires an explicit
   add-on preference.
-- Output paths are confined to `TWEENLOOM_OUTPUT_ROOT` (default: current
+- Output paths are confined to `OPENBLEND_OUTPUT_ROOT` (default: current
   working directory). Existing frames are never silently overwritten.
-- Sequence length bounded by `TWEENLOOM_MAX_FRAMES` (default 3600); PNG decode
+- Sequence length bounded by `OPENBLEND_MAX_FRAMES` (default 3600); PNG decode
   limited to 4 million pixels.
 - Cross-fade interpolation produces smooth transitions but does not invent new
   motion or detail; complex animation still needs more keyframes or a real

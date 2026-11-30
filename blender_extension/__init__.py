@@ -1,6 +1,6 @@
-# Copyright (c) 2026 Tweenloom contributors
+# Copyright (c) 2026 OpenBlend contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tweenloom Blender extension entry point."""
+"""OpenBlend Blender extension entry point."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import bpy
 from . import operators, preferences, settings, ui
 
 bl_info = {
-    "name": "Tweenloom",
+    "name": "OpenBlend",
     "version": (0, 1, 0),
     "blender": (5, 1, 0),
     "category": "Render",

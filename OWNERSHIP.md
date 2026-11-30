@@ -3,11 +3,11 @@
 ## What is ours
 
 The original code in this repository - the MCP server, providers, PNG codec,
-Blender extension, tests and documentation - was written for Tweenloom. Each
+Blender extension, tests and documentation - was written for OpenBlend. Each
 source file carries:
 
 ```
-# Copyright (c) 2026 Tweenloom contributors
+# Copyright (c) 2026 OpenBlend contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 ```
 
@@ -28,11 +28,11 @@ GPL-3.0-or-later (see `LICENSE`). That means:
 
 ## Name and trademark
 
-Product name: **Tweenloom**. It was chosen because it had no GitHub repository
+Product name: **OpenBlend**. It was chosen because it had no GitHub repository
 matches and no obvious product/trademark search hits at selection time. That
 is **not** legal clearance. Before public release:
 
-1. Search your country's trademark register for "Tweenloom".
+1. Search your country's trademark register for "OpenBlend".
 2. Check domain and package-name availability.
 3. Fill in your legal name/handle in the fields below.
 4. Optionally register the trademark and a domain.
@@ -45,8 +45,8 @@ is accurate and safe.
 
 - Owner / GitHub handle: `josephgbengafakunle-collab`
 - Contact email: `_add your email if you want one public_`
-- Repository URL: `https://github.com/josephgbengafakunle-collab/tweenloom`
-- Domain: `_tweenloom.example_`
+- Repository URL: `https://github.com/josephgbengafakunle-collab/openblend`
+- Domain: `_openblend.example_`
 
 Replace the maintainer field in `blender_extension/blender_manifest.toml` and
 the copyright lines in source files if you want them to name you personally.

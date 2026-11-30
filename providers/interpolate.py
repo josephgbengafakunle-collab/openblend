@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Tweenloom contributors
+# Copyright (c) 2026 OpenBlend contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Free, offline in-between generator driven by locally rendered keyframes.
 

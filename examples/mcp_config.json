@@ -1,12 +1,12 @@
 {
   "mcpServers": {
-    "tweenloom": {
+    "openblend": {
       "command": "python",
       "args": ["-m", "mcp_server"],
-      "cwd": "C:/Users/ownner/Downloads/reverse engine anything/tweenloom",
+      "cwd": "C:/Users/ownner/Downloads/reverse engine anything/openblend",
       "env": {
-        "TWEENLOOM_PROVIDER": "mock",
-        "TWEENLOOM_OUTPUT_ROOT": "C:/Users/ownner/Downloads/reverse engine anything/tweenloom/output"
+        "OPENBLEND_PROVIDER": "mock",
+        "OPENBLEND_OUTPUT_ROOT": "C:/Users/ownner/Downloads/reverse engine anything/openblend/output"
       }
     }
   }

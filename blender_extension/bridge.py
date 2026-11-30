@@ -1,6 +1,6 @@
-# Copyright (c) 2026 Tweenloom contributors
+# Copyright (c) 2026 OpenBlend contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""JSON-RPC client that launches the Tweenloom MCP server as a child process."""
+"""JSON-RPC client that launches the OpenBlend MCP server as a child process."""
 
 from __future__ import annotations
 

@@ -1,10 +1,10 @@
-# Copyright (c) 2026 Tweenloom contributors
+# Copyright (c) 2026 OpenBlend contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Generic HTTP image-generation provider.
 
-Point TWEENLOOM_API_URL at any endpoint that accepts JSON and returns either
+Point OPENBLEND_API_URL at any endpoint that accepts JSON and returns either
 ``{"image_base64": "..."}``, ``{"image_data_url": "data:image/png;base64,..."}``
-or ``{"image_url": "https://..."}``. The key is read from TWEENLOOM_API_KEY and
+or ``{"image_url": "https://..."}``. The key is read from OPENBLEND_API_KEY and
 is never included in results or logs.
 """
 
@@ -28,9 +28,9 @@ class HttpProvider:
     name = "http"
 
     def __init__(self) -> None:
-        self.url = os.environ.get("TWEENLOOM_API_URL", "").strip()
-        self.key = os.environ.get("TWEENLOOM_API_KEY", "").strip()
-        self.timeout = float(os.environ.get("TWEENLOOM_API_TIMEOUT", "60"))
+        self.url = os.environ.get("OPENBLEND_API_URL", "").strip()
+        self.key = os.environ.get("OPENBLEND_API_KEY", "").strip()
+        self.timeout = float(os.environ.get("OPENBLEND_API_TIMEOUT", "60"))
 
     def availability(self) -> dict[str, Any]:
         return {
@@ -40,7 +40,7 @@ class HttpProvider:
             "requires_api_key": bool(self.key),
             "endpoint_configured": bool(self.url),
             "note": (
-                "Set TWEENLOOM_API_URL (and TWEENLOOM_API_KEY if needed). "
+                "Set OPENBLEND_API_URL (and OPENBLEND_API_KEY if needed). "
                 "The key is never echoed."
             ),
         }
@@ -48,7 +48,7 @@ class HttpProvider:
     def _post(self, payload: dict[str, Any]) -> dict[str, Any]:
         if not self.url:
             raise RuntimeError(
-                "TWEENLOOM_API_URL is not set; choose provider 'mock' or configure an endpoint."
+                "OPENBLEND_API_URL is not set; choose provider 'mock' or configure an endpoint."
             )
         data = json.dumps(payload).encode("utf-8")
         headers = {"Content-Type": "application/json", "Accept": "application/json"}

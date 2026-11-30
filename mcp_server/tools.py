@@ -1,6 +1,6 @@
-# Copyright (c) 2026 Tweenloom contributors
+# Copyright (c) 2026 OpenBlend contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tweenloom MCP tools."""
+"""OpenBlend MCP tools."""
 
 from __future__ import annotations
 
@@ -13,14 +13,14 @@ from providers.registry import describe_providers, get_provider
 
 from .jobs import JobStore
 
-MAX_FRAMES = int(os.environ.get("TWEENLOOM_MAX_FRAMES", "3600"))
+MAX_FRAMES = int(os.environ.get("OPENBLEND_MAX_FRAMES", "3600"))
 MAX_PROMPT = 8000
-MAX_OUTPUT_ROOT = os.environ.get("TWEENLOOM_OUTPUT_ROOT", os.getcwd())
+MAX_OUTPUT_ROOT = os.environ.get("OPENBLEND_OUTPUT_ROOT", os.getcwd())
 
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "describe_capabilities",
-        "description": "List Tweenloom providers, limits and version. No secrets are returned.",
+        "description": "List OpenBlend providers, limits and version. No secrets are returned.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -150,7 +150,7 @@ class ToolContext:
             inside = False
         if not inside:
             raise ValueError(
-                f"output_dir must be inside TWEENLOOM_OUTPUT_ROOT ({root})"
+                f"output_dir must be inside OPENBLEND_OUTPUT_ROOT ({root})"
             )
         return path
 

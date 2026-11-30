@@ -1,6 +1,6 @@
-# Copyright (c) 2026 Tweenloom contributors
+# Copyright (c) 2026 OpenBlend contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tweenloom operators."""
+"""OpenBlend operators."""
 
 from __future__ import annotations
 
@@ -20,15 +20,15 @@ PROVIDERS = [
         "Render sparse keyframes locally; generate in-between frames offline, no key or network",
     ),
     ("mock", "Offline mock", "Deterministic procedural frames; no network"),
-    ("http", "HTTP API", "Requires TWEENLOOM_API_URL and optional TWEENLOOM_API_KEY"),
+    ("http", "HTTP API", "Requires OPENBLEND_API_URL and optional OPENBLEND_API_KEY"),
 ]
 
 
-def _tweenloom_output_dir(scene) -> str:
+def _openblend_output_dir(scene) -> str:
     base = bpy.path.abspath(scene.render.filepath) or bpy.path.abspath("//")
     if base and not os.path.isdir(base):
         base = os.path.dirname(base)
-    return os.path.join(base or bpy.path.abspath("//"), "tweenloom_frames")
+    return os.path.join(base or bpy.path.abspath("//"), "openblend_frames")
 
 
 def _render_keyframes(scene, output_dir: str, start: int, end: int, interval: int) -> list[str]:
@@ -62,7 +62,7 @@ def _add_image_strip(scene, paths: list[str], start: int) -> bool:
         return False
     first = paths[0]
     strip = strips.new_image(
-        name="Tweenloom",
+        name="OpenBlend",
         filepath=first,
         channel=2,
         frame_start=start,
@@ -73,10 +73,10 @@ def _add_image_strip(scene, paths: list[str], start: int) -> bool:
     return True
 
 
-class TWEENLOOM_OT_generate_sequence(Operator):
+class OPENBLEND_OT_generate_sequence(Operator):
     """Generate frames through an MCP provider and load them into the sequencer."""
 
-    bl_idname = "tweenloom.generate_sequence"
+    bl_idname = "openblend.generate_sequence"
     bl_label = "Generate Frame Sequence"
     bl_options = {"REGISTER", "UNDO"}
 
@@ -105,7 +105,7 @@ class TWEENLOOM_OT_generate_sequence(Operator):
         if self.provider == "http" and not preferences.remote_allowed():
             self.report(
                 {"ERROR"},
-                "Enable 'Allow remote providers' in Tweenloom add-on preferences first.",
+                "Enable 'Allow remote providers' in OpenBlend add-on preferences first.",
             )
             return {"CANCELLED"}
         if self.provider == "interpolate" and not self.keyframe_interval:
@@ -115,7 +115,7 @@ class TWEENLOOM_OT_generate_sequence(Operator):
             )
             return {"CANCELLED"}
 
-        output_dir = _tweenloom_output_dir(scene)
+        output_dir = _openblend_output_dir(scene)
         if self.keyframe_interval:
             try:
                 keys = _render_keyframes(
@@ -160,9 +160,9 @@ class TWEENLOOM_OT_generate_sequence(Operator):
         return {"FINISHED"}
 
 
-class TWEENLOOM_OT_probe_provider(Operator):
-    bl_idname = "tweenloom.probe_provider"
-    bl_label = "Check Tweenloom Provider"
+class OPENBLEND_OT_probe_provider(Operator):
+    bl_idname = "openblend.probe_provider"
+    bl_label = "Check OpenBlend Provider"
     bl_options = {"REGISTER"}
 
     provider: EnumProperty(name="Provider", items=PROVIDERS, default="mock")
@@ -178,7 +178,7 @@ class TWEENLOOM_OT_probe_provider(Operator):
         return {"FINISHED"}
 
 
-CLASSES = (TWEENLOOM_OT_generate_sequence, TWEENLOOM_OT_probe_provider)
+CLASSES = (OPENBLEND_OT_generate_sequence, OPENBLEND_OT_probe_provider)
 
 
 def register():
