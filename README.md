@@ -78,8 +78,19 @@ Any MCP client (Claude, Codex, OpenCode, custom agent)
 
 ## Run it as an app
 
-There is no compiled installer yet, but you can use Tweenloom as a command-line
-app right now (no Blender required for the mock generator):
+### Browser app (easiest)
+
+Double-click `launch_web.bat`. It starts a local server and opens
+`http://127.0.0.1:8765` in your browser. Choose a provider, set a prompt and
+frame range, click **Generate frames**, and the generated PNGs appear in the
+gallery. Everything runs on your machine; nothing is uploaded.
+
+To stop it, close the console window or press Ctrl+C. Port can be changed with
+`TWEENLOOM_WEB_PORT`.
+
+### Command-line app
+
+No Blender required for the mock generator:
 
 ```powershell
 launch.bat                       # show help

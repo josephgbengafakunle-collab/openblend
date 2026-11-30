@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tweenloom</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; }
+    h1 { margin-bottom: .2rem; }
+    .sub { color: #9aa4b2; margin-top: 0; }
+    .card { background: #151a22; border: 1px solid #263041; border-radius: 12px; padding: 1.2rem; margin: 1rem 0; }
+    label { display: block; margin: .8rem 0 .25rem; font-weight: 600; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: .6rem; border-radius: 8px; border: 1px solid #33405a; background: #0d1117; color: inherit; }
+    textarea { min-height: 70px; resize: vertical; }
+    .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; }
+    button { margin-top: 1rem; padding: .7rem 1.2rem; border: 0; border-radius: 8px; background: #4f8cff; color: white; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: wait; }
+    pre { white-space: pre-wrap; word-break: break-word; background: #0d1117; padding: 1rem; border-radius: 8px; max-height: 320px; overflow: auto; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .8rem; }
+    .gallery figure { margin: 0; background: #0d1117; border: 1px solid #263041; border-radius: 8px; padding: .5rem; }
+    .gallery img { width: 100%; display: block; border-radius: 4px; }
+    .gallery figcaption { font-size: .75rem; color: #9aa4b2; margin-top: .4rem; overflow-wrap: anywhere; }
+    .note { color: #9aa4b2; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <h1>Tweenloom</h1>
+  <p class="sub">Generate animation frames locally. Free, offline, no account required.</p>
+
+  <div class="card">
+    <form id="form">
+      <label for="provider">Provider</label>
+      <select id="provider" name="provider"></select>
+
+      <label for="prompt">Prompt</label>
+      <textarea id="prompt" name="prompt" required>a spinning cube</textarea>
+
+      <div class="row">
+        <div><label for="start">Start frame</label><input id="start" name="start" type="number" value="1" min="0"></div>
+        <div><label for="end">End frame</label><input id="end" name="end" type="number" value="8" min="0"></div>
+        <div><label for="width">Width</label><input id="width" name="width" type="number" value="640" min="16" max="8192"></div>
+        <div><label for="height">Height</label><input id="height" name="height" type="number" value="360" min="16" max="8192"></div>
+      </div>
+
+      <label for="keyframes">Keyframe folder (only for the interpolation provider)</label>
+      <input id="keyframes" name="keyframes" type="text" placeholder="C:/path/to/keyframes">
+
+      <button id="generate" type="submit">Generate frames</button>
+    </form>
+    <p class="note">The offline mock provider works immediately. Interpolation needs key_000001.png-style files rendered by the Blender add-on.</p>
+  </div>
+
+  <div class="card">
+    <h2>Result</h2>
+    <pre id="result">Ready.</pre>
+  </div>
+
+  <div class="card">
+    <h2>Generated frames</h2>
+    <div class="gallery" id="gallery"></div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const providerSelect = $('provider');
+
+    async function loadProviders() {
+      const response = await fetch('/api/providers');
+      const data = await response.json();
+      providerSelect.innerHTML = '';
+      for (const provider of data.providers) {
+        const option = document.createElement('option');
+        option.value = provider.name;
+        option.textContent = provider.name + (provider.available ? '' : ' (not configured)');
+        providerSelect.appendChild(option);
+      }
+    }
+
+    async function loadFrames() {
+      const response = await fetch('/api/frames');
+      const data = await response.json();
+      const gallery = $('gallery');
+      gallery.innerHTML = '';
+      for (const frame of data.frames) {
+        const figure = document.createElement('figure');
+        const image = document.createElement('img');
+        image.src = frame.url;
+        image.alt = frame.name;
+        const caption = document.createElement('figcaption');
+        caption.textContent = frame.name;
+        figure.appendChild(image);
+        figure.appendChild(caption);
+        gallery.appendChild(figure);
+      }
+      if (!data.frames.length) {
+        gallery.textContent = 'No frames yet. Generate some above.';
+      }
+    }
+
+    $('form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = $('generate');
+      button.disabled = true;
+      $('result').textContent = 'Generating...';
+      const payload = {
+        provider: providerSelect.value,
+        prompt: $('prompt').value,
+        frame_start: Number($('start').value),
+        frame_end: Number($('end').value),
+        width: Number($('width').value),
+        height: Number($('height').value),
+      };
+      if ($('keyframes').value.trim()) {
+        payload.keyframe_dir = $('keyframes').value.trim();
+      }
+      try {
+        const response = await fetch('/api/sequence', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        $('result').textContent = JSON.stringify(data, null, 2);
+        await loadFrames();
+      } catch (error) {
+        $('result').textContent = 'Request failed: ' + error;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    loadProviders();
+    loadFrames();
+  </script>
+</body>
+</html>
