@@ -76,7 +76,22 @@ Any MCP client (Claude, Codex, OpenCode, custom agent)
   `TWEENLOOM_API_URL`; reads `image_base64` / `image_data_url` / `image_url`.
   Key from `TWEENLOOM_API_KEY` is never logged. PNG/JPEG only, 32 MiB limit.
 
-## Quick start
+## Run it as an app
+
+There is no compiled installer yet, but you can use Tweenloom as a command-line
+app right now (no Blender required for the mock generator):
+
+```powershell
+launch.bat                       # show help
+launch.bat providers             # list free/remote providers
+launch.bat generate --prompt "a cube" --frame 1 --out .\output
+launch.bat sequence --prompt "a spinning cube" --start 1 --end 8 --out .\output
+launch.bat serve                 # start the MCP server for any AI client
+```
+
+Equivalent without the batch file: `python tweenloom_cli.py <command> ...`.
+
+## Quick start (developer)
 
 ```powershell
 python -m unittest discover -s tests -v
