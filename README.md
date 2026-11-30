@@ -98,6 +98,11 @@ Double-click `launch_web.bat`. It starts a local server and opens
 frame range, click **Generate frames**, and the generated PNGs appear in the
 gallery. Everything runs on your machine; nothing is uploaded.
 
+**Lite mode** is on by default: it locks the app to 480p, the offline mock
+provider, and disables the heavier controls, so low-end PCs can generate frames
+without lag. Turn it off for higher resolutions or the interpolation provider.
+True sparse-keyframe render mode is in the Blender extension.
+
 To stop it, close the console window or press Ctrl+C. Port can be changed with
 `OPENBLEND_WEB_PORT`.
 

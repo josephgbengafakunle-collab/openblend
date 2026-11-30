@@ -30,6 +30,11 @@
 
   <div class="card">
     <form id="form">
+      <label style="display:flex; align-items:center; gap:.5rem;">
+        <input id="lite" type="checkbox" checked style="width:auto;">
+        Lite mode (low-end PC: 480p, offline, no lag)
+      </label>
+
       <label for="provider">Provider</label>
       <select id="provider" name="provider"></select>
 
@@ -75,7 +80,28 @@
         option.textContent = provider.name + (provider.available ? '' : ' (not configured)');
         providerSelect.appendChild(option);
       }
+      applyLiteMode();
     }
+
+    function applyLiteMode() {
+      const lite = $('lite').checked;
+      $('width').disabled = lite;
+      $('height').disabled = lite;
+      providerSelect.disabled = lite;
+      $('keyframes').disabled = lite;
+      if (lite) {
+        $('width').value = 480;
+        $('height').value = 270;
+        if (providerSelect.querySelector('option[value="mock"]')) {
+          providerSelect.value = 'mock';
+        }
+      } else {
+        if (Number($('width').value) < 640) $('width').value = 1280;
+        if (Number($('height').value) < 360) $('height').value = 720;
+      }
+    }
+
+    $('lite').addEventListener('change', applyLiteMode);
 
     async function loadFrames() {
       const response = await fetch('/api/frames');
