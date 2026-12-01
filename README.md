@@ -91,7 +91,15 @@ Any MCP client (Claude, Codex, OpenCode, custom agent)
 
 ## Run it as an app
 
-### Browser app (easiest)
+### Desktop app (new)
+
+Double-click the **OpenBlend** icon on your Desktop (or run
+`launch_desktop.bat`). A real window opens — no browser, no console. Lite mode
+is on by default: type a prompt, choose frames, click **Generate frames**, and
+the generated frames appear as thumbnails in the gallery. Your icon is used as
+the window and shortcut icon.
+
+### Browser app
 
 Double-click `launch_web.bat`. It starts a local server and opens
 `http://127.0.0.1:8765` in your browser. Choose a provider, set a prompt and
