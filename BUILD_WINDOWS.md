@@ -85,18 +85,22 @@ per-user `.blend` association simply takes precedence in Explorer.
 
 - applies the charcoal + orange theme,
 - sets EEVEE as the scene engine (needed for Material Preview),
-- disables raytracing, volumetric lighting, fast GI and shadows,
-- uses 1 viewport sample / 4 final render samples, 25% render resolution, and
+- Lite mode: disables raytracing, volumetric lighting, fast GI and shadows,
+  uses 1 viewport sample / 4 final render samples, 25% render resolution, and
   disables compositing for low-end GPUs,
-- keeps Solid shading at startup,
-- applies these defaults **once** on first run (marker
-  `portable\config\openblend_profile_v3`), then respects the user's settings.
+  keeps Solid shading at startup.
+- Quality mode restores higher-quality EEVEE settings: TAA 16, final TAA 64, 100%
+  resolution, compositing and shadows enabled, raytracing/volumetrics/GI on.
 
-Delete the marker to reapply the performance defaults on the next GUI launch.
+The active mode is stored in `portable\config\openblend_performance_mode`
+(`lite` or `quality`) and defaults to `lite`. It can be switched live with the
+Quick Setup > Performance > **Toggle Lite / Quality** operator.
+
+Delete the mode marker to reset to the Lite default on the next GUI launch.
 
 Benchmark notes: on the Intel UHD 620, EEVEE Material Preview redraws were about
 1.4 FPS with the old TAA=16 profile, 3.7 FPS at TAA=8, and roughly 12 FPS at
-TAA=4. The Lite v3 profile therefore uses TAA=1 for the viewport and TAA=4 for final
+TAA=4. The Lite mode therefore uses TAA=1 for the viewport and TAA=4 for final
 renders. The Solid and Wireframe paths use Workbench and remain the fastest options.
 
 ## Verification

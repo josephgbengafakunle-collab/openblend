@@ -154,14 +154,18 @@ for theme in bpy.context.preferences.themes:
             _set(colour, "color", tuple(c * 0.7 for c in base))
 
 def _performance_defaults():
-    """Apply the low-end friendly defaults once, then respect the user's choices."""
+    """Apply the OpenBlend Lite or Quality performance mode, then respect user choices."""
     try:
         from pathlib import Path
 
         config = Path(bpy.utils.user_resource("CONFIG", create=True))
-        marker = config / "openblend_profile_v3"
-        if marker.exists():
-            return None
+        mode_marker = config / "openblend_performance_mode"
+        mode = "lite"
+        if mode_marker.exists():
+            try:
+                mode = mode_marker.read_text(encoding="utf-8").strip().lower() or "lite"
+            except Exception:
+                mode = "lite"
 
         scene = bpy.context.scene
         if scene is not None:
@@ -170,16 +174,28 @@ def _performance_defaults():
             # stay usable on integrated GPUs; startup shading remains Solid.
             if scene.render.engine != "BLENDER_EEVEE":
                 scene.render.engine = "BLENDER_EEVEE"
-            scene.render.resolution_percentage = 25
-            _set(scene.render, "use_compositing", False)
-            _set(scene.display, "render_aa", "FXAA")
             eevee = getattr(scene, "eevee", None)
-            _set(eevee, "use_raytracing", False)
-            _set(eevee, "use_volumetric_lights", False)
-            _set(eevee, "use_fast_gi", False)
-            _set(eevee, "use_shadows", False)
-            _set(eevee, "taa_samples", 1)
-            _set(eevee, "taa_render_samples", 4)
+
+            if mode == "quality":
+                scene.render.resolution_percentage = 100
+                _set(scene.render, "use_compositing", True)
+                if eevee is not None:
+                    _set(eevee, "use_raytracing", True)
+                    _set(eevee, "use_volumetric_lights", True)
+                    _set(eevee, "use_fast_gi", True)
+                    _set(eevee, "use_shadows", True)
+                    _set(eevee, "taa_samples", 16)
+                    _set(eevee, "taa_render_samples", 64)
+            else:
+                scene.render.resolution_percentage = 25
+                _set(scene.render, "use_compositing", False)
+                if eevee is not None:
+                    _set(eevee, "use_raytracing", False)
+                    _set(eevee, "use_volumetric_lights", False)
+                    _set(eevee, "use_fast_gi", False)
+                    _set(eevee, "use_shadows", False)
+                    _set(eevee, "taa_samples", 1)
+                    _set(eevee, "taa_render_samples", 4)
 
         for screen in bpy.data.screens:
             for area in screen.areas:
@@ -191,7 +207,7 @@ def _performance_defaults():
                 _set(space.shading, "show_cavity", False)
                 _set(space.shading, "show_shadows", False)
 
-        marker.write_text("OpenBlend performance defaults v3 applied\n", encoding="utf-8")
+        mode_marker.write_text(mode, encoding="utf-8")
     except Exception as error:
         print("OpenBlend performance profile skipped:", error)
     return None
