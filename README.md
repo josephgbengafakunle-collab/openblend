@@ -179,6 +179,11 @@ For the free interpolation provider, first render keyframes into the same
 directory and pass `keyframe_dir`; the Blender extension does this for you.
 See `examples/mcp_config.json` for a generic MCP client registration.
 
+Generation tools accept a client-supplied `progressToken` in `tools/call`
+params. While a job runs, OpenBlend emits MCP `notifications/progress`
+messages (`queued` → per-frame `running` updates → `succeeded` / `failed`)
+so any MCP-capable AI client can show live progress while Blender works.
+
 ## Blender extension install
 
 1. Copy `blender_extension/` into a folder named `openblend` under your Blender

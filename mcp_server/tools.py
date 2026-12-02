@@ -107,8 +107,24 @@ TOOLS: list[dict[str, Any]] = [
 
 
 class ToolContext:
-    def __init__(self, store: JobStore | None = None) -> None:
+    def __init__(self, store: JobStore | None = None, progress_callback=None) -> None:
         self.store = store or JobStore()
+        self.progress_callback = progress_callback
+        self.progress_token = None
+
+    def _emit_progress(self, job_id: str, status: str, progress: float, total: int | None = None, message: str | None = None) -> None:
+        if self.progress_callback is None:
+            return
+        self.progress_callback({
+            "jsonrpc": "2.0",
+            "method": "notifications/progress",
+            "params": {
+                "progressToken": self.progress_token,
+                "progress": progress,
+                "total": total,
+                "message": message,
+            },
+        })
 
     # -- validation -------------------------------------------------
     @staticmethod
@@ -205,6 +221,7 @@ class ToolContext:
                 "provider": provider.name,
             },
         )
+        self._emit_progress(job.id, "queued", 0, 1, "Queued")
         try:
             started = time.monotonic()
             result = provider.generate(
@@ -222,10 +239,12 @@ class ToolContext:
                 "metadata": result.metadata,
             }
             self.store.update(job, status="succeeded", result=payload)
+            self._emit_progress(job.id, "succeeded", 1, 1, "Completed")
             return payload
         except Exception as exc:
             message = f"{type(exc).__name__}: {exc}"
             self.store.update(job, status="failed", error=message)
+            self._emit_progress(job.id, "failed", 1, 1, message)
             return {"ok": False, "job": job.id, "error": message}
 
     def generate_sequence(self, args: dict[str, Any]) -> dict[str, Any]:
@@ -262,11 +281,12 @@ class ToolContext:
                 "provider": provider.name,
             },
         )
+        self._emit_progress(job.id, "queued", 0, len(frames), "Queued")
         completed: list[dict[str, Any]] = []
         failures: list[dict[str, Any]] = []
         started = time.monotonic()
-        for frame in frames:
-            try:
+        try:
+            for frame in frames:
                 result = provider.generate(
                     FrameRequest(prompt, frame, width, height, seed, keyframe_dir),
                     output_dir,
@@ -279,28 +299,37 @@ class ToolContext:
                         "height": result.height,
                     }
                 )
-            except Exception as exc:
-                failures.append(
-                    {"frame": frame, "error": f"{type(exc).__name__}: {exc}"}
+                self._emit_progress(
+                    job.id,
+                    "running",
+                    len(completed) / len(frames),
+                    len(frames),
+                    f"Generated frame {frame}/{end}",
                 )
-        payload = {
-            "ok": not failures,
-            "job": job.id,
-            "provider": provider.name,
-            "requested": len(frames),
-            "completed": len(completed),
-            "failed": len(failures),
-            "frames": completed,
-            "failures": failures,
-            "output_dir": output_dir,
-            "elapsed_ms": round((time.monotonic() - started) * 1000),
-        }
-        self.store.update(
-            job,
-            status="succeeded" if not failures else "partial",
-            result=payload,
-        )
-        return payload
+            payload = {
+                "ok": not failures,
+                "job": job.id,
+                "provider": provider.name,
+                "requested": len(frames),
+                "completed": len(completed),
+                "failed": len(failures),
+                "frames": completed,
+                "failures": failures,
+                "output_dir": output_dir,
+                "elapsed_ms": round((time.monotonic() - started) * 1000),
+            }
+            self.store.update(
+                job,
+                status="succeeded" if not failures else "partial",
+                result=payload,
+            )
+            self._emit_progress(job.id, "succeeded", 1, len(frames), "Completed")
+            return payload
+        except Exception as exc:
+            message = f"{type(exc).__name__}: {exc}"
+            self.store.update(job, status="failed", error=message)
+            self._emit_progress(job.id, "failed", 1, len(frames), message)
+            return {"ok": False, "job": job.id, "error": message}
 
     def get_job(self, args: dict[str, Any]) -> dict[str, Any]:
         job_id = self._string(args, "job_id", 128)
@@ -316,10 +345,10 @@ class ToolContext:
         return {"ok": True, "jobs": [job.public() for job in self.store.list(limit)]}
 
 
-def build_dispatcher() -> tuple[Any, ToolContext]:
+def build_dispatcher(progress_callback=None) -> tuple[Any, ToolContext]:
     from .protocol import Dispatcher
 
-    context = ToolContext()
+    context = ToolContext(progress_callback=progress_callback)
     handlers = {
         "describe_capabilities": context.describe_capabilities,
         "probe_provider": context.probe_provider,
@@ -328,4 +357,5 @@ def build_dispatcher() -> tuple[Any, ToolContext]:
         "get_job": context.get_job,
         "list_jobs": context.list_jobs,
     }
-    return Dispatcher(TOOLS, handlers), context
+    dispatcher = Dispatcher(TOOLS, handlers, context)
+    return dispatcher, context

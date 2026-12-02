@@ -1,5 +1,4 @@
 # Copyright (c) 2026 OpenBlend contributors
-# SPDX-License-Identifier: GPL-3.0-or-later
 """Newline-delimited JSON-RPC stdio server for OpenBlend."""
 
 from __future__ import annotations
@@ -11,8 +10,14 @@ from .protocol import RpcError, parse_line
 from .tools import build_dispatcher
 
 
+def _emit(message: dict) -> None:
+    sys.stdout.write(json.dumps(message, ensure_ascii=False) + "\n")
+    sys.stdout.flush()
+
+
 def serve() -> int:
-    dispatcher, _ = build_dispatcher()
+    dispatcher, context = build_dispatcher(progress_callback=_emit)
+
     for line in sys.stdin:
         line = line.strip()
         if not line:
@@ -24,6 +29,5 @@ def serve() -> int:
         else:
             response = dispatcher.handle(message)
         if response is not None:
-            sys.stdout.write(json.dumps(response, ensure_ascii=False) + "\n")
-            sys.stdout.flush()
+            _emit(response)
     return 0

@@ -39,9 +39,15 @@ def _error(message_id: Any, code: int, message: str) -> dict[str, Any]:
 
 
 class Dispatcher:
-    def __init__(self, tools: list[dict[str, Any]], handlers: dict[str, ToolHandler]) -> None:
+    def __init__(
+        self,
+        tools: list[dict[str, Any]],
+        handlers: dict[str, ToolHandler],
+        context: Any = None,
+    ) -> None:
         self.tools = tools
         self.handlers = handlers
+        self.context = context
 
     def handle(self, message: Any) -> dict[str, Any] | None:
         if not isinstance(message, dict) or message.get("jsonrpc") != "2.0":
@@ -77,6 +83,10 @@ class Dispatcher:
                     raise RpcError(-32602, f"Unknown tool: {name!r}")
                 if not isinstance(arguments, dict):
                     raise RpcError(-32602, "arguments must be an object")
+                context = self.context
+                progress_token = params.get("progressToken")
+                if context is not None and isinstance(progress_token, str):
+                    context.progress_token = progress_token
                 tool_result = self.handlers[name](arguments)
                 result = {
                     "content": [
