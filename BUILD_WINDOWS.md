@@ -77,7 +77,7 @@ per-user `.blend` association simply takes precedence in Explorer.
 | Keymap presets | `scripts/presets/keyconfig/OpenBlend.py`, `OpenBlend_27x.py` | renamed from Blender presets |
 | Theme presets | `scripts/presets/interface_theme/OpenBlend_Dark.xml`, `OpenBlend_Light.xml` | renamed |
 | Quick Setup | `scripts/startup/bl_operators/wm.py` | "OpenBlend Dark" theme, "OpenBlend" keymap labels |
-| Help links | `scripts/startup/bl_operators/wm.py` | Bug/Release Notes point at the OpenBlend GitHub; upstream manual/credits kept for attribution |
+| Help links | `scripts/startup/bl_operators/wm.py`, `bl_ui/space_topbar.py` | Bug/Release Notes/Support/Community links point at the OpenBlend GitHub; upstream manual/credits kept for attribution |
 
 ### Runtime profile
 
