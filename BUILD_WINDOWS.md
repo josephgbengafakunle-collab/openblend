@@ -1,0 +1,125 @@
+# Building OpenBlend Desktop on Windows
+
+OpenBlend Desktop is a rebranded, performance-tuned build of **Blender 5.1.0**
+(GPL-3.0-or-later). This document records how it was built and installed on this
+machine, and what was changed. Upstream Blender source is **not** stored in this
+repository; only the installer/theme/test helpers in `distribution/` are ours.
+
+## Requirements
+
+- Windows 10/11 x64
+- Visual Studio 2022 Build Tools (MSVC v143) with the Windows 10/11 SDK
+- CMake 3.31 or newer
+- Ninja
+- Git (or a source tarball of Blender 5.1.0)
+- Blender 5.1.0 source tree (about 1 GB, build output about 5 GB)
+
+On this machine the portable toolchain lives in `C:\obuild\tools` (git, cmake,
+ninja) and the source in `C:\obuild\blender-5.1.0`.
+
+## Build
+
+Use the **full** target. The *Lite* build excludes Material Preview, and
+switching to Material Preview in Lite crashes; full is required.
+
+```powershell
+$env:PATH = "C:\obuild\tools\git\cmd;C:\obuild\tools\cmake-3.31.5-windows-x86_64\bin;C:\obuild\tools\ninja;$env:PATH"
+cd C:\obuild\blender-5.1.0
+cmd /c "make.bat full ninja 2022b"
+```
+
+Build output: `C:\obuild\build_windows_Full_x64_vc17_Release\bin\blender.exe`
+(about 92 MB). Subsequent incremental builds after changing scripts, the splash
+or the icon take roughly 1-2 minutes.
+
+## Install
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "distribution\install_openblend.ps1"
+```
+
+The script:
+
+1. Runs `cmake_install.cmake` with `CMAKE_INSTALL_PREFIX=C:\OpenBlend`.
+2. Creates `C:\OpenBlend\portable` and `portable\config` so user data stays
+   beside the app and never touches an installed Blender.
+3. Installs `distribution\openblend_theme.py` as a startup script.
+4. Installs `openblend.ico` for the executable/shortcut.
+5. Creates Desktop and Start Menu shortcuts.
+6. Registers `.blend` for the current user as **OpenBlend 3D File**, with the
+   OpenBlend icon and `"C:\OpenBlend\blender.exe" "%1"` as the open command.
+7. Refreshes the shell icon cache.
+
+No admin rights are needed. Installed Blender 4.5/5.1 are left untouched; the
+per-user `.blend` association simply takes precedence in Explorer.
+
+## Rebranding changes
+
+### C++ / resources
+
+| Area | File(s) | Change |
+| --- | --- | --- |
+| Window title | `source/blender/windowmanager/intern/wm_window.cc` (and related) | app name is `OpenBlend` |
+| App identity | `intern/ghost/intern/GHOST_SystemWin32.cc` | `SetCurrentProcessExplicitAppUserModelID(L"openblend.5.1")` so Windows does not group it with Blender |
+| Taskbar identity | `intern/ghost/intern/GHOST_WindowWin32.cc` | AUMID `openblend.5.1`, relaunch name `OpenBlend 5.1` |
+| Executable resources | `release/windows/icons/winblender.rc` | Product/File/Company = OpenBlend, GPL copyright |
+| App icon | `release/windows/icons/winblender.ico` | new multi-size emblem |
+| `.blend` icon | `release/windows/icons/winblenderfile.ico` | new document icon |
+| Splash | `release/datafiles/splash.png` | 1000x500 charcoal/orange OpenBlend lockup |
+| About dialog | `source/blender/windowmanager/intern/wm_splash_screen.cc` | title/links rebranded |
+| About panel | `scripts/startup/bl_operators/wm.py` | shows build date, hides empty git hash/branch |
+
+### Python / presets
+
+| Area | File(s) | Change |
+| --- | --- | --- |
+| Default keymap | `scripts/modules/bpy/utils/__init__.py` | `default_config = "OpenBlend"`; falls back to the new default if a saved preset is missing |
+| Keymap presets | `scripts/presets/keyconfig/OpenBlend.py`, `OpenBlend_27x.py` | renamed from Blender presets |
+| Theme presets | `scripts/presets/interface_theme/OpenBlend_Dark.xml`, `OpenBlend_Light.xml` | renamed |
+| Quick Setup | `scripts/startup/bl_operators/wm.py` | "OpenBlend Dark" theme, "OpenBlend" keymap labels |
+| Help links | `scripts/startup/bl_operators/wm.py` | Bug/Release Notes point at the OpenBlend GitHub; upstream manual/credits kept for attribution |
+
+### Runtime profile
+
+`distribution/openblend_theme.py` runs at startup. It:
+
+- applies the charcoal + orange theme,
+- sets EEVEE as the scene engine (needed for Material Preview),
+- disables raytracing and uses 16 viewport / 32 render samples,
+- keeps Solid shading at startup,
+- applies these defaults **once** on first run (marker
+  `portable\config\openblend_profile_v2`), then respects the user's settings.
+
+Delete the marker to reapply the performance defaults on the next GUI launch.
+
+## Verification
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "distribution\verify_install.ps1"
+```
+
+Expected output includes:
+
+```
+SHADING_OK WIREFRAME  actual=WIREFRAME  engine=BLENDER_EEVEE
+SHADING_OK SOLID      actual=SOLID      engine=BLENDER_EEVEE
+SHADING_OK MATERIAL   actual=MATERIAL   engine=BLENDER_EEVEE
+SHADING_OK RENDERED   actual=RENDERED   engine=BLENDER_EEVEE
+ALL_MODES_OK
+```
+
+The script also switches through all 11 workspaces and saves screenshots of
+Material Preview and Rendered. Verified on Intel UHD 620 at roughly 400-750 MB
+RAM with no crash.
+
+## Notes and gotchas
+
+- Blender 5.1 only exposes `MATERIAL` shading when `scene.render.engine` is
+  `BLENDER_EEVEE`; with Workbench the enum has only WIREFRAME/SOLID/RENDERED.
+- GUI keyconfig setup does not run under `--background`, so background checks
+  can misleadingly report the old keymap name. Verify branding in a GUI launch.
+- Startup on this low-end machine takes 8-12 s; a screenshot taken too early
+  catches a blank pre-splash window.
+- Build metadata shows `1970-01-01 / unknown` when the source tree is not a git
+  checkout. The About panel was changed to show the real build date and hide
+  empty hash/branch fields.

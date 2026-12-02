@@ -15,6 +15,13 @@ You own your contributions to it. There is no Blender source code in this
 repository; we inspected the installed Blender 5.1 build with REA but did not
 copy or decompile its code.
 
+OpenBlend Desktop (the app installed at `C:\OpenBlend`) is built separately
+from Blender 5.1.0's GPL-3.0-or-later source with branding and performance
+patches. Those patched sources are not stored in this repository; see
+[BUILD_WINDOWS.md](BUILD_WINDOWS.md) for the build recipe and the list of
+changes. If you distribute the built app, ship the corresponding source and
+this licence with it.
+
 ## Licence
 
 GPL-3.0-or-later (see `LICENSE`). That means:

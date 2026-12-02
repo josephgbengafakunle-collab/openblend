@@ -1,11 +1,18 @@
 # OpenBlend
 
-Generate animation frames through a configurable provider instead of rendering
-every frame locally. OpenBlend is a **companion app + Blender extension**, not
-a fork of Blender's C++ core.
+OpenBlend is a lightweight 3D creation suite with two parts:
 
-See [OWNERSHIP.md](OWNERSHIP.md) for what is ours, the licence, and the few
-steps that are yours to complete.
+- **OpenBlend Desktop** — a rebranded, performance-tuned build of Blender 5.1.0
+  (GPL-3.0-or-later), installed at `C:\OpenBlend` on this PC. It keeps `.blend`
+  compatibility while replacing Blender's visible branding, icons, splash and
+  theme, and adds low-end defaults.
+- **OpenBlend companion tools** — the MCP server, free offline frame
+  interpolation providers, and Blender extension in this repository. They
+  generate in-between frames without a paid API.
+
+OpenBlend Desktop is a fork of Blender's C++ core. The companion tools are
+original code. See [BUILD_WINDOWS.md](BUILD_WINDOWS.md) for the build and
+install recipe, and [OWNERSHIP.md](OWNERSHIP.md) for licensing and attribution.
 
 ## Product goals
 
@@ -16,9 +23,10 @@ steps that are yours to complete.
   from sparse keyframes, or use the offline procedural generator, so switching
   between generate and render modes does not stall the app.
 
-Current status: the browser app and CLI implement the free offline generation
-path. A full lightweight Blender replacement and an in-app render-mode switch
-are future work; the Blender 5.1 add-on covers sparse-keyframe rendering today.
+Current status: OpenBlend Desktop 5.1.0 is built, installed and verified on
+Windows (all workspaces plus Material Preview and Rendered, no crashes). The
+browser app, CLI and Blender extension implement the free offline generation
+path.
 
 ## Recommendation (zero budget)
 
@@ -45,9 +53,30 @@ it works today. An HTTP provider remains as a hook if you ever get an endpoint.
 - [x] 9 passing tests
 - [x] Blender 5.1 headless end-to-end test: sparse local keyframes + generated
   in-betweens + VSE image strip
-- [ ] Blender GUI smoke test
+- [x] Windows desktop fork: Blender 5.1.0 rebuilt and rebranded at `C:\OpenBlend`
+- [x] GUI smoke test: every workspace, Material Preview, Rendered, no crash
+- [x] Desktop + Start Menu shortcuts, new `.blend` icon and file association
+- [ ] Public installer / wider release packaging
 - [ ] Video encoding / temporal-coherence improvements
-- [ ] Final branding and distribution
+
+## OpenBlend Desktop (Windows)
+
+Installed at `C:\OpenBlend` (portable, no admin install). Details:
+
+- Built from Blender 5.1.0 source with VS2022, CMake and Ninja. Full build
+  required: the Lite build does not include Material Preview.
+- Window title, topbar, splash, About dialog, taskbar identity, executable
+  metadata, icons, theme and keymap/theme presets are OpenBlend-branded.
+- First-run profile: EEVEE engine, raytracing off, 16 viewport samples, 32
+  render samples, Solid startup shading. It is applied once and then respects
+  the user's settings.
+- `.blend` files keep Blender 5.1.0 compatibility and now show the OpenBlend
+  document icon. Double-clicking opens OpenBlend for the current user.
+- Verified on Intel UHD 620: all 11 workspaces, WIREFRAME, SOLID, MATERIAL and
+  RENDERED, with no crash.
+
+See [BUILD_WINDOWS.md](BUILD_WINDOWS.md) for the source patches, build command,
+install script and verification steps.
 
 ## What REA established about Blender 5.1
 
@@ -55,11 +84,14 @@ REA scanned the installed Blender 5.1 tree (7,316 entries). It identified
 `blender.exe` / `blender-launcher.exe` as native candidates, inferred SDL and
 MSVC runtime components, and explicitly reported runtime behaviour and unread
 bytes as **unknown**. No Hopper/Ghidra/IDA/Kuna provider is installed, so no
-binary decompilation was performed. The practical, licence-safe surface is
-Blender's bundled Python API — which is what this project uses.
+binary decompilation was performed. The practical, licence-safe surface for the
+companion extension is Blender's bundled Python API — which is what the
+extension uses. Separately, OpenBlend Desktop was later built directly from
+Blender's GPL-3.0 source; see [BUILD_WINDOWS.md](BUILD_WINDOWS.md).
 
-Blender is **GPL-3.0-or-later**; this project keeps that licence and does not
-reuse Blender branding.
+Blender is **GPL-3.0-or-later**; OpenBlend Desktop keeps that licence. The
+OpenBlend name, logo and theme are original; Blender's trademarks and logos are
+not used to imply endorsement.
 
 ## Architecture
 
