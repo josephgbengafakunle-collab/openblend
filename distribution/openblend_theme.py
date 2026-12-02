@@ -159,7 +159,7 @@ def _performance_defaults():
         from pathlib import Path
 
         config = Path(bpy.utils.user_resource("CONFIG", create=True))
-        marker = config / "openblend_profile_v2"
+        marker = config / "openblend_profile_v3"
         if marker.exists():
             return None
 
@@ -170,11 +170,15 @@ def _performance_defaults():
             # stay usable on integrated GPUs; startup shading remains Solid.
             if scene.render.engine != "BLENDER_EEVEE":
                 scene.render.engine = "BLENDER_EEVEE"
+            scene.render.resolution_percentage = 50
             _set(scene.display, "render_aa", "FXAA")
             eevee = getattr(scene, "eevee", None)
             _set(eevee, "use_raytracing", False)
-            _set(eevee, "taa_samples", 16)
-            _set(eevee, "taa_render_samples", 32)
+            _set(eevee, "use_volumetric_lights", False)
+            _set(eevee, "use_fast_gi", False)
+            _set(eevee, "use_shadows", False)
+            _set(eevee, "taa_samples", 2)
+            _set(eevee, "taa_render_samples", 8)
 
         for screen in bpy.data.screens:
             for area in screen.areas:
@@ -186,7 +190,7 @@ def _performance_defaults():
                 _set(space.shading, "show_cavity", False)
                 _set(space.shading, "show_shadows", False)
 
-        marker.write_text("OpenBlend performance defaults applied\n", encoding="utf-8")
+        marker.write_text("OpenBlend performance defaults v3 applied\n", encoding="utf-8")
     except Exception as error:
         print("OpenBlend performance profile skipped:", error)
     return None
