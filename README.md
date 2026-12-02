@@ -63,17 +63,21 @@ it works today. An HTTP provider remains as a hook if you ever get an endpoint.
 
 Installed at `C:\OpenBlend` (portable, no admin install). Details:
 
-- Built from Blender 5.1.0 source with VS2022, CMake and Ninja. Full build
-  required: the Lite build does not include Material Preview.
+- Built from Blender 5.1.0 source with VS2022, CMake and Ninja (full build; the
+  Lite build did not include Material Preview, so the full build is required).
 - Window title, topbar, splash, About dialog, taskbar identity, executable
   metadata, icons, theme and keymap/theme presets are OpenBlend-branded.
-- First-run profile: EEVEE engine, raytracing off, 16 viewport samples, 32
-  render samples, Solid startup shading. It is applied once and then respects
-  the user's settings.
+- First-run performance mode: EEVEE engine, raytracing off, volumetric off,
+  fast GI off, shadows off, viewport TAA 1, final render TAA 4, 25% render
+  resolution, no compositing, Solid startup shading. Stored in
+  `openblend_performance_mode` (`lite` or `quality`); switchable live via
+  Quick Setup > Performance > **Toggle Lite / Quality**.
 - `.blend` files keep Blender 5.1.0 compatibility and now show the OpenBlend
   document icon. Double-clicking opens OpenBlend for the current user.
 - Verified on Intel UHD 620: all 11 workspaces, WIREFRAME, SOLID, MATERIAL and
-  RENDERED, with no crash.
+  RENDERED, with no crash; EEVEE Material Preview redraws benchmarked around
+  12 FPS at TAA=4 and ~14 FPS at TAA=1 with the Lite mode (Solid/Wireframe use
+  the much lighter Workbench engine).
 
 See [BUILD_WINDOWS.md](BUILD_WINDOWS.md) for the source patches, build command,
 install script and verification steps.

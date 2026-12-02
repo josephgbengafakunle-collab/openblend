@@ -103,6 +103,20 @@ Benchmark notes: on the Intel UHD 620, EEVEE Material Preview redraws were about
 TAA=4. The Lite mode therefore uses TAA=1 for the viewport and TAA=4 for final
 renders. The Solid and Wireframe paths use Workbench and remain the fastest options.
 
+Final Lite-mode benchmark (Intel UHD 620, GUI redraw with live Lite settings:
+EEVEE, TAA=1 viewport, render TAA=4, 25% resolution, no compositing, no shadows/GI/volumetrics):
+
+| Mode | FPS | Frame time |
+| --- | --- | --- |
+| SOLID (Workbench) | ~17 | ~59 ms |
+| WIREFRAME (Workbench) | ~18 | ~56 ms |
+| MATERIAL (EEVEE Lite) | ~0.5 on first switch (shader compile), settles after warm-up | - |
+| RENDERED (EEVEE Lite) | ~15.7 | ~64 ms |
+
+Solid and Wireframe are the smooth editing paths; Material Preview / Rendered run
+EEVEE at the tightened Lite settings (TAA=1 / 4, 25% resolution) and stay responsive
+for light scenes.
+
 ## Verification
 
 ```powershell
