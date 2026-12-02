@@ -177,7 +177,7 @@ def _performance_defaults():
             _set(eevee, "use_volumetric_lights", False)
             _set(eevee, "use_fast_gi", False)
             _set(eevee, "use_shadows", False)
-            _set(eevee, "taa_samples", 2)
+            _set(eevee, "taa_samples", 1)
             _set(eevee, "taa_render_samples", 8)
 
         for screen in bpy.data.screens:

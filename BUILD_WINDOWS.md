@@ -96,8 +96,8 @@ Delete the marker to reapply the performance defaults on the next GUI launch.
 
 Benchmark notes: on the Intel UHD 620, EEVEE Material Preview redraws were about
 1.4 FPS with the old TAA=16 profile, 3.7 FPS at TAA=8, and roughly 12 FPS at
-TAA=4. The Lite v3 profile therefore uses TAA=2 and render TAA=8. The Solid and
-Wireframe paths use Workbench and remain the fastest options.
+TAA=4. The Lite v3 profile therefore uses TAA=1 for the viewport and TAA=8 for final
+renders. The Solid and Wireframe paths use Workbench and remain the fastest options.
 
 ## Verification
 
