@@ -170,7 +170,8 @@ def _performance_defaults():
             # stay usable on integrated GPUs; startup shading remains Solid.
             if scene.render.engine != "BLENDER_EEVEE":
                 scene.render.engine = "BLENDER_EEVEE"
-            scene.render.resolution_percentage = 50
+            scene.render.resolution_percentage = 25
+            _set(scene.render, "use_compositing", False)
             _set(scene.display, "render_aa", "FXAA")
             eevee = getattr(scene, "eevee", None)
             _set(eevee, "use_raytracing", False)
@@ -178,7 +179,7 @@ def _performance_defaults():
             _set(eevee, "use_fast_gi", False)
             _set(eevee, "use_shadows", False)
             _set(eevee, "taa_samples", 1)
-            _set(eevee, "taa_render_samples", 8)
+            _set(eevee, "taa_render_samples", 4)
 
         for screen in bpy.data.screens:
             for area in screen.areas:
