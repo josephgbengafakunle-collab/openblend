@@ -33,6 +33,24 @@ New-Item -ItemType Directory -Force -Path (Join-Path $Target "portable\config") 
 Copy-Item $theme (Join-Path $Target "5.1\scripts\startup\openblend_theme.py") -Force
 Copy-Item $icon (Join-Path $Target "openblend.ico") -Force
 
+# Blender's Windows build marks blender.exe as a console-subsystem binary, so
+# Windows opens a PowerShell/terminal window on every launch. Switch the PE
+# subsystem to GUI (2) so OpenBlend starts as a normal GUI app. Keep a backup.
+$appExe = Join-Path $Target "blender.exe"
+if (Test-Path $appExe) {
+    $bytes = [IO.File]::ReadAllBytes($appExe)
+    $peOffset = [BitConverter]::ToInt32($bytes, 0x3C)
+    if ($bytes[$peOffset] -eq 0x50 -and $bytes[$peOffset + 1] -eq 0x45) {
+        $subsystemOffset = $peOffset + 24 + 68
+        if ([BitConverter]::ToUInt16($bytes, $subsystemOffset) -ne 2) {
+            Copy-Item $appExe "$appExe.bak-console" -Force
+            [BitConverter]::GetBytes([UInt16]2).CopyTo($bytes, $subsystemOffset)
+            [IO.File]::WriteAllBytes($appExe, $bytes)
+            Write-Output "PATCHED blender.exe subsystem to GUI (no console window)"
+        }
+    }
+}
+
 $desktop = [Environment]::GetFolderPath("Desktop")
 $shortcutPath = Join-Path $desktop "OpenBlend.lnk"
 $shell = New-Object -ComObject WScript.Shell

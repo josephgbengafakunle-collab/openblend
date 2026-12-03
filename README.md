@@ -67,6 +67,8 @@ Installed at `C:\OpenBlend` (portable, no admin install). Details:
   Lite build did not include Material Preview, so the full build is required).
 - Window title, topbar, splash, About dialog, taskbar identity, executable
   metadata, icons, theme and keymap/theme presets are OpenBlend-branded.
+- Starts as a clean GUI app with no PowerShell/terminal window (the upstream
+  `blender.exe` console subsystem is patched to GUI by the installer).
 - First-run performance mode: EEVEE engine, raytracing off, volumetric off,
   fast GI off, shadows off, viewport TAA 1, final render TAA 4, 25% render
   resolution, no compositing, Solid startup shading. Stored in

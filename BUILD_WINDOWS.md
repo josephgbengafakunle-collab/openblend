@@ -45,13 +45,22 @@ The script:
    beside the app and never touches an installed Blender.
 3. Installs `distribution\openblend_theme.py` as a startup script.
 4. Installs `openblend.ico` for the executable/shortcut.
-5. Creates Desktop and Start Menu shortcuts.
-6. Registers `.blend` for the current user as **OpenBlend 3D File**, with the
+5. Patches `blender.exe`'s PE subsystem from **CONSOLE (3)** to **GUI (2)**
+   (backup: `blender.exe.bak-console`). Blender's upstream Windows build is a
+   console-subsystem binary, so launching `blender.exe` directly makes Windows
+   11 open a PowerShell / Windows Terminal window every time. The patch removes
+   that console; the app itself and `.blend` association are unaffected.
+6. Creates Desktop and Start Menu shortcuts.
+7. Registers `.blend` for the current user as **OpenBlend 3D File**, with the
    OpenBlend icon and `"C:\OpenBlend\blender.exe" "%1"` as the open command.
-7. Refreshes the shell icon cache.
+8. Refreshes the shell icon cache.
 
 No admin rights are needed. Installed Blender 4.5/5.1 are left untouched; the
 per-user `.blend` association simply takes precedence in Explorer.
+
+The Blender-side MCP bridge (`blender_extension/bridge.py`) already launches the
+Python MCP server with `CREATE_NO_WINDOW` on Windows, so AI-driven generation
+never opens a console either.
 
 ## Rebranding changes
 
