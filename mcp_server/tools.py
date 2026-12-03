@@ -137,7 +137,7 @@ class ToolContext:
                     handle.write(json.dumps(event, ensure_ascii=False) + "\n")
             except Exception:
                 pass
-        if self.progress_callback is None:
+        if self.progress_callback is None or self.progress_token is None:
             return
         self.progress_callback({
             "jsonrpc": "2.0",
@@ -146,7 +146,6 @@ class ToolContext:
                 "progressToken": self.progress_token,
                 "progress": progress,
                 "total": total,
-                "message": message,
             },
         })
 
