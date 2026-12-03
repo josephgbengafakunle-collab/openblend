@@ -80,10 +80,10 @@ Copy `examples/connect_command.md` into your client's global command folder:
 - OpenCode: `~/.config/opencode/commands/openblend.md` → run **`/openblend`** in any new chat.
 - Claude Code: `~/.claude/commands/openblend.md` → run **`/openblend`** in any new chat.
 
-The command checks MCP, the local model gateway, and Blender, then reports a
-one-line status. The MCP server itself is configured globally, so every new
-chat already has the tools; the command is just the one-word "connect and
-status" signal.
+The command checks MCP (both `openblend` and an optional `blender` server), the
+local model gateway, and Blender, then reports a one-line status. The MCP
+servers are configured globally, so every new chat already has the tools; the
+command is just the one-word "connect and status" signal.
 
 ## Rebranding changes
 
