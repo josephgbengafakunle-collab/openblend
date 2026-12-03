@@ -209,6 +209,13 @@ shows an **OpenBlend AI Activity** panel in the 3D View sidebar (N panel) and
 in Render properties — you can watch the AI working inside Blender in real
 time, whichever client is driving it.
 
+Tip: install the one-word connector from `examples/connect_command.md` into
+`~/.config/opencode/commands/openblend.md` (OpenCode) or
+`~/.claude/commands/openblend.md` (Claude Code), then type `/openblend` in any
+new chat to connect and get a status line. The MCP server is configured
+globally, so new chats already have the tools; the command is the single
+signal to connect and verify.
+
 ## Blender extension install
 
 1. Copy `blender_extension/` into a folder named `openblend` under your Blender
