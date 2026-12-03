@@ -62,6 +62,17 @@ The Blender-side MCP bridge (`blender_extension/bridge.py`) already launches the
 Python MCP server with `CREATE_NO_WINDOW` on Windows, so AI-driven generation
 never opens a console either.
 
+### AI activity in Blender
+
+OpenBlend Desktop installs the OpenBlend add-on (bridge) in
+`portable\scripts\addons\openblend` and enables it on first run. Any MCP client
+can launch `mcp_server/` (see `examples/opencode_mcp.json` and
+`examples/mcp_config.json`). The server writes progress events to
+`portable\config\openblend_activity.jsonl`, and the startup script polls that
+file to show an **OpenBlend AI Activity** panel in the 3D View sidebar and
+Render properties. Client name, current frame and a progress bar update live
+while the AI generates frames.
+
 ## Rebranding changes
 
 ### C++ / resources

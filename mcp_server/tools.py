@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import time
 from typing import Any
@@ -16,6 +17,7 @@ from .jobs import JobStore
 MAX_FRAMES = int(os.environ.get("OPENBLEND_MAX_FRAMES", "3600"))
 MAX_PROMPT = 8000
 MAX_OUTPUT_ROOT = os.environ.get("OPENBLEND_OUTPUT_ROOT", os.getcwd())
+ACTIVITY_FILE = os.environ.get("OPENBLEND_ACTIVITY_FILE", "")
 
 TOOLS: list[dict[str, Any]] = [
     {
@@ -111,8 +113,30 @@ class ToolContext:
         self.store = store or JobStore()
         self.progress_callback = progress_callback
         self.progress_token = None
+        self.client_name = "AI"
+        self.tool_name = ""
 
     def _emit_progress(self, job_id: str, status: str, progress: float, total: int | None = None, message: str | None = None) -> None:
+        event = {
+            "ts": time.time(),
+            "client": self.client_name,
+            "tool": self.tool_name,
+            "job": job_id,
+            "status": status,
+            "progress": progress,
+            "total": total,
+            "message": message,
+        }
+        if ACTIVITY_FILE:
+            try:
+                from pathlib import Path
+
+                path = Path(ACTIVITY_FILE)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with path.open("a", encoding="utf-8") as handle:
+                    handle.write(json.dumps(event, ensure_ascii=False) + "\n")
+            except Exception:
+                pass
         if self.progress_callback is None:
             return
         self.progress_callback({

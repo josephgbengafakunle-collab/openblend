@@ -33,6 +33,15 @@ New-Item -ItemType Directory -Force -Path (Join-Path $Target "portable\config") 
 Copy-Item $theme (Join-Path $Target "5.1\scripts\startup\openblend_theme.py") -Force
 Copy-Item $icon (Join-Path $Target "openblend.ico") -Force
 
+# Install the Blender-side MCP bridge as an add-on. The user still sets its
+# "OpenBlend root" preference to the folder that contains mcp_server/ and providers/.
+$extensionSource = Join-Path $PSScriptRoot "..\blender_extension"
+$addonTarget = Join-Path $Target "portable\scripts\addons\openblend"
+if (Test-Path $extensionSource) {
+    New-Item -ItemType Directory -Force -Path $addonTarget | Out-Null
+    Copy-Item -Path (Join-Path $extensionSource "*") -Destination $addonTarget -Recurse -Force
+}
+
 # Blender's Windows build marks blender.exe as a console-subsystem binary, so
 # Windows opens a PowerShell/terminal window on every launch. Switch the PE
 # subsystem to GUI (2) so OpenBlend starts as a normal GUI app. Keep a backup.

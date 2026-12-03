@@ -60,6 +60,11 @@ class Dispatcher:
 
         try:
             if method == "initialize":
+                client_info = params.get("clientInfo") or {}
+                if self.context is not None and isinstance(client_info, dict):
+                    name = client_info.get("name")
+                    if isinstance(name, str) and name.strip():
+                        self.context.client_name = name.strip()
                 result = {
                     "protocolVersion": PROTOCOL_VERSION,
                     "capabilities": {"tools": {"listChanged": False}},
@@ -85,8 +90,10 @@ class Dispatcher:
                     raise RpcError(-32602, "arguments must be an object")
                 context = self.context
                 progress_token = params.get("progressToken")
-                if context is not None and isinstance(progress_token, str):
-                    context.progress_token = progress_token
+                if context is not None:
+                    context.tool_name = name
+                    if isinstance(progress_token, str):
+                        context.progress_token = progress_token
                 tool_result = self.handlers[name](arguments)
                 result = {
                     "content": [

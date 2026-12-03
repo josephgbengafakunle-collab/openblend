@@ -1,5 +1,20 @@
 # OpenBlend theme - charcoal + orange, applied on every launch.
 import bpy
+import json
+import os
+import time
+from pathlib import Path
+
+_AI_ACTIVITY = {
+    "client": "",
+    "tool": "",
+    "status": "idle",
+    "message": "Idle - no AI job running",
+    "progress": 0.0,
+    "total": 0,
+    "ts": 0.0,
+}
+_AI_ACTIVITY_FILE = None
 
 ACCENT = (1.0, 0.48, 0.09)
 ACCENT_DARK = (0.42, 0.20, 0.04)
@@ -213,13 +228,97 @@ def _performance_defaults():
     return None
 
 
+def _poll_ai_activity():
+    """Read the MCP activity feed so Blender shows live AI progress."""
+    global _AI_ACTIVITY
+    try:
+        event = None
+        if _AI_ACTIVITY_FILE is not None and _AI_ACTIVITY_FILE.exists():
+            with _AI_ACTIVITY_FILE.open("r", encoding="utf-8", errors="replace") as handle:
+                for line in handle:
+                    line = line.strip()
+                    if line:
+                        event = line
+        if event:
+            data = json.loads(event)
+            if time.time() - float(data.get("ts", 0)) <= 300:
+                _AI_ACTIVITY = data
+            else:
+                _AI_ACTIVITY = dict(_AI_ACTIVITY, status="idle", message="Idle - no AI job running")
+        elif _AI_ACTIVITY.get("status") not in (None, "idle"):
+            _AI_ACTIVITY = dict(_AI_ACTIVITY, status="idle", message="Idle - no AI job running")
+    except Exception:
+        pass
+    try:
+        for window in bpy.context.window_manager.windows:
+            for area in window.screen.areas:
+                if area.type in {"VIEW_3D", "PROPERTIES"}:
+                    area.tag_redraw()
+    except Exception:
+        pass
+    return 0.5
+
+
+def _draw_ai_activity(layout):
+    status = _AI_ACTIVITY.get("status", "idle")
+    message = _AI_ACTIVITY.get("message") or status
+    client = _AI_ACTIVITY.get("client") or "AI"
+    if status == "idle":
+        layout.label(text="Idle - no AI job running", icon="INFO")
+        layout.label(text="Connect Claude or OpenCode via MCP to generate frames.")
+        return
+    icon = "PLAY" if status == "running" else ("CHECKMARK" if status == "succeeded" else "TIME")
+    layout.label(text="{}: {}".format(client, message), icon=icon)
+    total = _AI_ACTIVITY.get("total")
+    progress = float(_AI_ACTIVITY.get("progress", 0))
+    if total:
+        done = int(round(progress * int(total)))
+        layout.progress(min(max(progress, 0.0), 1.0), text="{}/{}".format(done, total))
+
+
+class OPENBLEND_PT_ai_activity(bpy.types.Panel):
+    bl_label = "OpenBlend AI Activity"
+    bl_idname = "OPENBLEND_PT_ai_activity"
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "OpenBlend"
+
+    def draw(self, context):
+        _draw_ai_activity(self.layout)
+
+
+class OPENBLEND_PT_ai_activity_render(bpy.types.Panel):
+    bl_label = "OpenBlend AI Activity"
+    bl_idname = "OPENBLEND_PT_ai_activity_render"
+    bl_space_type = "PROPERTIES"
+    bl_region_type = "WINDOW"
+    bl_context = "render"
+
+    def draw(self, context):
+        _draw_ai_activity(self.layout)
+
+
 def register():
+    global _AI_ACTIVITY_FILE
+    try:
+        config = Path(bpy.utils.user_resource("CONFIG", create=True))
+    except Exception:
+        config = Path(os.getcwd())
+    override = os.environ.get("OPENBLEND_ACTIVITY_FILE")
+    _AI_ACTIVITY_FILE = Path(override) if override else config / "openblend_activity.jsonl"
+    bpy.utils.register_class(OPENBLEND_PT_ai_activity)
+    bpy.utils.register_class(OPENBLEND_PT_ai_activity_render)
+    bpy.app.timers.register(_poll_ai_activity, first_interval=0.5, persistent=True)
     bpy.app.timers.register(_performance_defaults, first_interval=1.0)
 
 
 def unregister():
+    if bpy.app.timers.is_registered(_poll_ai_activity):
+        bpy.app.timers.unregister(_poll_ai_activity)
     if bpy.app.timers.is_registered(_performance_defaults):
         bpy.app.timers.unregister(_performance_defaults)
+    bpy.utils.unregister_class(OPENBLEND_PT_ai_activity_render)
+    bpy.utils.unregister_class(OPENBLEND_PT_ai_activity)
 
 
 print("OpenBlend theme applied")

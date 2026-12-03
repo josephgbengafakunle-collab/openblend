@@ -3,10 +3,12 @@
     "openblend": {
       "command": "python",
       "args": ["-m", "mcp_server"],
-      "cwd": "C:/Users/ownner/Downloads/reverse engine anything/openblend",
+      "cwd": "C:/absolute/path/to/openblend",
       "env": {
-        "OPENBLEND_PROVIDER": "mock",
-        "OPENBLEND_OUTPUT_ROOT": "C:/Users/ownner/Downloads/reverse engine anything/openblend/output"
+        "PYTHONPATH": "C:/absolute/path/to/openblend",
+        "OPENBLEND_OUTPUT_ROOT": "C:/absolute/path/to/openblend/output",
+        "OPENBLEND_ACTIVITY_FILE": "C:/absolute/path/to/OpenBlend/portable/config/openblend_activity.jsonl",
+        "OPENBLEND_PROVIDER": "mock"
       }
     }
   }

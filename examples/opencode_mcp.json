@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "openblend": {
+        "type": "local",
+        "command": ["python", "-m", "mcp_server"],
+        "cwd": "C:/absolute/path/to/openblend",
+        "environment": {
+          "PYTHONPATH": "C:/absolute/path/to/openblend",
+          "OPENBLEND_OUTPUT_ROOT": "C:/absolute/path/to/openblend/output",
+          "OPENBLEND_ACTIVITY_FILE": "C:/absolute/path/to/OpenBlend/portable/config/openblend_activity.jsonl",
+          "OPENBLEND_PROVIDER": "mock"
+        },
+        "protocol": "legacy"
+      }
+    }
+  }
+}

@@ -183,12 +183,31 @@ Example MCP messages (newline-delimited JSON):
 
 For the free interpolation provider, first render keyframes into the same
 directory and pass `keyframe_dir`; the Blender extension does this for you.
-See `examples/mcp_config.json` for a generic MCP client registration.
+
+### Connect any AI client (OpenCode, Claude Code, others)
+
+The OpenBlend MCP server speaks standard MCP over stdio, so any MCP-capable
+client can launch it. Copy one of the templates and replace the placeholder
+paths with your own:
+
+- **OpenCode** (global `~/.config/opencode/opencode.json`): see
+  `examples/opencode_mcp.json`. Use `mcp.servers` (V2 shape), `type: "local"`,
+  and `protocol: "legacy"` because this server predates the 2026-07-28 MCP
+  revision. Tools appear as `tools.openblend.*`.
+- **Claude Code** (global `~/.claude.json`): see `examples/mcp_config.json` and
+  add it under `mcpServers`. A local model gateway (for example FreeLLMAPI at
+  `http://127.0.0.1:31415`, configured through `~/.claude/settings.json` env)
+  only proxies model calls — MCP servers are launched by the client itself, so
+  the gateway needs no MCP support.
 
 Generation tools accept a client-supplied `progressToken` in `tools/call`
 params. While a job runs, OpenBlend emits MCP `notifications/progress`
-messages (`queued` → per-frame `running` updates → `succeeded` / `failed`)
-so any MCP-capable AI client can show live progress while Blender works.
+messages (`queued` → per-frame `running` updates → `succeeded` / `failed`),
+and writes the same events to the shared activity file
+(`OPENBLEND_ACTIVITY_FILE`). OpenBlend Desktop polls that file, so Blender
+shows an **OpenBlend AI Activity** panel in the 3D View sidebar (N panel) and
+in Render properties — you can watch the AI working inside Blender in real
+time, whichever client is driving it.
 
 ## Blender extension install
 
