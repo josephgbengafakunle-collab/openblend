@@ -1,6 +1,22 @@
-# OpenBlend
+# OpenBlend ⚡
 
-OpenBlend is a lightweight 3D creation suite with two parts:
+### Blender power. Lite speed.
+
+**OpenBlend is Blender 5.1.0 rebuilt for the machines everyone else forgot.**
+It keeps real Material Preview and Rendered modes — but with a Lite profile
+that stays smooth on low-end laptops and integrated GPUs like the Intel UHD 620.
+No console window, no installer, no account, no API key. Just open it and create.
+
+[**⬇ DOWNLOAD OPENBLEND 1.1.0 — portable Windows app (282 MB)**](https://josephgbengafakunle-collab.github.io/openblend/)
+
+- ⚡ **Actually lite** — TAA 1 viewport / 4 render, 25% resolution, no
+  compositing/shadows/GI/volumetrics; Solid & Wireframe fly on Workbench.
+- 🤖 **AI-ready** — connect Claude Code, Claude Desktop or OpenCode through
+  MCP and watch frames appear in Blender with a live activity panel.
+- 🪶 **Portable** — extract and run; everything stays in one folder.
+- 🔓 **Free & open** — GPL-3.0-or-later, `.blend` files stay Blender-compatible.
+
+OpenBlend has two parts:
 
 - **OpenBlend Desktop** — a rebranded, performance-tuned build of Blender 5.1.0
   (GPL-3.0-or-later), installed at `C:\OpenBlend` on this PC. It keeps `.blend`
