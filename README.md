@@ -56,7 +56,8 @@ it works today. An HTTP provider remains as a hook if you ever get an endpoint.
 - [x] Windows desktop fork: Blender 5.1.0 rebuilt and rebranded at `C:\OpenBlend`
 - [x] GUI smoke test: every workspace, Material Preview, Rendered, no crash
 - [x] Desktop + Start Menu shortcuts, new `.blend` icon and file association
-- [ ] Public installer / wider release packaging
+- [x] Public installer / wider release packaging
+- [x] v1.1.0 portable Windows build published as a GitHub release asset
 - [ ] Video encoding / temporal-coherence improvements
 
 ## OpenBlend Desktop (Windows)

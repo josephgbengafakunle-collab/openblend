@@ -310,6 +310,11 @@ def register():
     bpy.utils.register_class(OPENBLEND_PT_ai_activity_render)
     bpy.app.timers.register(_poll_ai_activity, first_interval=0.5, persistent=True)
     bpy.app.timers.register(_performance_defaults, first_interval=1.0)
+    try:
+        if "openblend" not in bpy.context.preferences.addons:
+            bpy.ops.preferences.addon_enable(module="openblend")
+    except Exception:
+        pass
 
 
 def unregister():

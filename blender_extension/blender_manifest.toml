@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "openblend"
-version = "0.1.0"
+version = "1.1.0"
 name = "OpenBlend"
 tagline = "Generate animation frames through a provider instead of rendering every frame locally"
 maintainer = "josephgbengafakunle-collab"

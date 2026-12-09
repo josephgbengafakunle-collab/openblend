@@ -57,8 +57,17 @@ def server_root() -> str:
     prefs = get_preferences()
     root = prefs.openblend_root if prefs else ""
     if not root:
+        root = os.environ.get("OPENBLEND_ROOT", "")
+    if not root:
+        # Portable release: mcp_server/ and providers/ ship beside blender.exe.
+        app_dir = os.path.dirname(bpy.app.binary_path)
+        bundled = os.path.join(app_dir, "openblend")
+        if os.path.isdir(os.path.join(bundled, "mcp_server")):
+            root = bundled
+    if not root:
         raise RuntimeError(
-            "Set OpenBlend root in Preferences > Add-ons > OpenBlend first."
+            "Set OpenBlend root in Preferences > Add-ons > OpenBlend first, "
+            "or set OPENBLEND_ROOT to the folder containing mcp_server/."
         )
     root = bpy.path.abspath(root) if root.startswith("//") else os.path.abspath(root)
     if not os.path.isdir(os.path.join(root, "mcp_server")):
@@ -68,7 +77,16 @@ def server_root() -> str:
 
 def python_executable() -> str:
     prefs = get_preferences()
-    return (prefs.python_executable if prefs else "python") or "python"
+    executable = (prefs.python_executable if prefs else "") or os.environ.get("OPENBLEND_PYTHON", "")
+    if executable:
+        return executable
+    # Prefer the Python bundled with the portable OpenBlend app.
+    bundled = os.path.join(
+        os.path.dirname(bpy.app.binary_path), "5.1", "python", "bin", "python.exe"
+    )
+    if os.path.isfile(bundled):
+        return bundled
+    return "python"
 
 
 def remote_allowed() -> bool:
